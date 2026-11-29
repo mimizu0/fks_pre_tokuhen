@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>個人時間割表</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#1E293B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="時間割">
+<link rel="icon" href="./icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    background: #F7F8FA;
+    color: #1E293B;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  .container {
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 10px 10px 32px;
+  }
+
+  /* Compact Header */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .top-left { min-width: 0; }
+  .top-title {
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .sel-pill {
+    font-size: 12px;
+    font-weight: 600;
+    background: #F1F5F9;
+    color: #475569;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .top-sub {
+    font-size: 11px;
+    color: #64748B;
+    margin-top: 2px;
+  }
+  .btn-settings {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #1E293B;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-settings:active { opacity: 0.85; }
+
+  /* Week Tabs */
+  .week-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .w-tab {
+    border: 1px solid #E5E7EB;
+    background: #FFFFFF;
+    color: #64748B;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .w-tab.active {
+    background: #1E293B;
+    color: #FFFFFF;
+    border-color: #1E293B;
+  }
+
+  /* Week Card */
+  .week-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 14px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .week-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #F8FAFC;
+    border-bottom: 1px solid #E5E7EB;
+  }
+  .w-hdr-left {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .w-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1E293B;
+  }
+  .w-range {
+    font-size: 11px;
+    color: #64748B;
+    white-space: nowrap;
+  }
+  .btn-save {
+    flex-shrink: 0;
+    background: #FFFFFF;
+    color: #334155;
+    border: 1px solid #CBD5E1;
+    border-radius: 7px;
+    padding: 4px 9px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-save:active { background: #F1F5F9; }
+
+  /* Vertical Timetable Grid */
+  .tt-wrap {
+    position: relative;
+    width: 100%;
+  }
+  .tt-grid {
+    display: grid;
+    grid-template-columns: 28px repeat(5, minmax(0, 1fr));
+    grid-template-rows: auto repeat(6, minmax(54px, auto));
+    width: 100%;
+    background: #FFFFFF;
+    gap: 2px;
+    padding: 4px;
+  }
+  .tt-corner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 600;
+    color: #94A3B8;
+    padding: 4px 2px;
+  }
+  .tt-day-hdr {
+    text-align: center;
+    padding: 5px 2px;
+    min-width: 0;
+    border-radius: 6px;
+  }
+  .tt-day-hdr.is-today {
+    color: #DC2626;
+  }
+  .tt-day-date {
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .tt-day-dow {
+    font-size: 10px;
+    color: #64748B;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+  .tt-day-hdr.is-today .tt-day-dow {
+    color: #DC2626;
+  }
+  .tag-pill {
+    background: #E2E8F0;
+    color: #334155;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 0 4px;
+    border-radius: 4px;
+    line-height: 1.35;
+  }
+  .tt-p-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748B;
+    padding: 4px 2px;
+  }
+  .tt-cell {
+    background: #F8FAFC;
+    border-radius: 8px;
+    padding: 5px 4px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 2px;
+    position: relative;
+  }
+  .tt-cell.empty { background: #F8FAFC; }
+  .tt-cell.changed {
+    box-shadow: inset 0 0 0 1.5px rgba(142, 44, 59, 0.55);
+  }
+  .c-subj {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .c-time {
+    font-size: 9px;
+    font-weight: 600;
+    opacity: 0.75;
+    line-height: 1.1;
+  }
+  .c-note {
+    font-size: 10px;
+    opacity: 0.85;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  /* Today column highlight frame */
+  .today-col-box {
+    position: absolute;
+    pointer-events: none;
+    border: 1.5px solid #334155;
+    border-radius: 10px;
+    z-index: 3;
+  }
+
+  /* Timeline current-time indicator */
+  .now-line {
+    position: absolute;
+    pointer-events: none;
+    height: 2px;
+    background: #EF4444;
+    z-index: 5;
+  }
+  .now-line::before {
+    content: "";
+    position: absolute;
+    left: -5px;
+    top: -3.5px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #EF4444;
+  }
+  .now-time-tip {
+    position: absolute;
+    right: 2px;
+    top: -15px;
+    font-size: 9px;
+    font-weight: 700;
+    color: #EF4444;
+    background: rgba(255, 255, 255, 0.92);
+    padding: 0 4px;
+    border-radius: 4px;
+    line-height: 1.3;
+  }
+
+  /* Muted Pastel Subject Colors (matching screenshot) */
+  .s-kokugo { background: #F4DFE2; color: #8E2C3B; }
+  .s-math   { background: #DCE6F2; color: #26538D; }
+  .s-eng    { background: #E5DFF2; color: #4D398A; }
+  .s-phys   { background: #E2F1E8; color: #1F6B43; }
+  .s-chem   { background: #E5E8EE; color: #334155; }
+  .s-soc    { background: #F3EAD6; color: #7A5422; }
+  .s-bio    { background: #E7EEDB; color: #4A6326; }
+  .s-info   { background: #DCEFF2; color: #1E6470; }
+  .s-pe     { background: #F4E3D8; color: #8C4724; }
+  .s-lhr    { background: #ECEEF2; color: #475569; }
+  .s-self   { background: #F6F7F9; color: #64748B; }
+  .s-exam   { background: #F6F0D8; color: #7A611C; }
+
+  /* Post-week events */
+  .after-list { border-top: 1px solid #E5E7EB; }
+  .after-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-bottom: 1px solid #F1F5F9;
+    background: #F9F2F3;
+  }
+  .after-row.selfcheck { background: #EEF4FA; }
+  .after-row:last-child { border-bottom: none; }
+  .after-date {
+    width: 48px;
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: #1E293B;
+    text-align: center;
+  }
+  .after-body { flex: 1; min-width: 0; }
+  .after-title { font-size: 13px; font-weight: 700; color: #1E293B; }
+  .after-note { font-size: 11px; color: #64748B; margin-top: 1px; overflow-wrap: anywhere; }
+
+  .footer-note {
+    font-size: 11px;
+    color: #64748B;
+    text-align: center;
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+
+  /* Settings Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.4);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%;
+    max-width: 360px;
+    background: #FFFFFF;
+    border-radius: 16px;
+    padding: 18px 16px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+  }
+  .modal-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .modal-hdr h2 { font-size: 16px; font-weight: 700; }
+  .modal-close {
+    background: #F1F5F9;
+    border: none;
+    border-radius: 999px;
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
+    cursor: pointer;
+    color: #475569;
+  }
+  .ctrl-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+  .ctrl-box label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+  }
+  .ctrl-box select {
+    width: 100%;
+    height: 40px;
+    padding: 0 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1E293B;
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    outline: none;
+  }
+  .btn-done {
+    width: 100%;
+    height: 40px;
+    background: #1E293B;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .btn-install {
+    display: inline-flex;
+    align-items: center;
+    background: #FFFFFF;
+    color: #1E293B;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-install[hidden] { display: none !important; }
+
+  .install-toast {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    z-index: 80;
+    max-width: 440px;
+    margin: 0 auto;
+    background: #1E293B;
+    color: #FFFFFF;
+    border-radius: 14px;
+    padding: 12px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .install-toast[hidden] { display: none !important; }
+  .install-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background:
+      linear-gradient(#F4DFE2, #F4DFE2) 7px 7px / 9px 8px no-repeat,
+      linear-gradient(#DCE6F2, #DCE6F2) 20px 7px / 9px 8px no-repeat,
+      linear-gradient(#E2F1E8, #E2F1E8) 7px 19px / 9px 8px no-repeat,
+      linear-gradient(#F3EAD6, #F3EAD6) 20px 19px / 9px 8px no-repeat,
+      #334155;
+    flex-shrink: 0;
+  }
+  .install-toast-text { flex: 1; min-width: 0; }
+  .install-toast-title { font-size: 13px; font-weight: 700; }
+  .install-toast-body { font-size: 11px; color: #CBD5E1; margin-top: 2px; line-height: 1.45; }
+  .install-toast-go {
+    flex-shrink: 0;
+    background: #FFFFFF;
+    color: #1E293B;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .install-toast-x {
+    flex-shrink: 0;
+    background: transparent;
+    color: #E2E8F0;
+    border: none;
+    width: 28px;
+    height: 28px;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="top-bar">
+    <div class="top-left">
+      <div class="top-title">
+        <span>時間割</span>
+        <span class="sel-pill" id="currentBadge">2組 × 講座M</span>
+      </div>
+      <div class="top-sub">3学年前期特編（11/30〜1/18）</div>
+    </div>
+    <div class="top-actions">
+      <button class="btn-install" id="installHeader" type="button" hidden>追加</button>
+      <button class="btn-settings" id="openSettings" type="button">⚙ 設定</button>
+    </div>
+  </header>
+
+  <nav class="week-tabs" id="weekTabs" aria-label="週フィルター">
+    <button class="w-tab" data-week="all">すべて</button>
+    <button class="w-tab" data-week="0">第1週</button>
+    <button class="w-tab" data-week="1">第2週</button>
+    <button class="w-tab" data-week="2">第3週</button>
+    <button class="w-tab" data-week="3">第4週</button>
+    <button class="w-tab" data-week="4">第5週</button>
+    <button class="w-tab" data-week="5">最終週</button>
+  </nav>
+
+  <main id="scheduleRoot"></main>
+
+  <p class="footer-note">※ 「A特」「P特」は特別時程の日、「変更」は通常時間割からの変更コマです。<br>※ 1/7・1/8の時刻は1コマ約1時間を目安に整理しています。</p>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <h2 id="modalTitle">クラス・講座設定</h2>
+      <button class="modal-close" id="closeSettings" type="button" aria-label="閉じる">×</button>
+    </div>
+    <div class="ctrl-box">
+      <label for="classSelect">クラス（国語・数学・英語・LHR）</label>
+      <select id="classSelect">
+        <option value="0">1組</option>
+        <option value="1" selected>2組</option>
+        <option value="2">3組</option>
+        <option value="3">4組</option>
+        <option value="4">5組</option>
+        <option value="5">6組</option>
+        <option value="6">7組</option>
+        <option value="7">8組</option>
+      </select>
+    </div>
+    <div class="ctrl-box">
+      <label for="courseSelect">講座（55分枠）</label>
+      <select id="courseSelect">
+        <option value="0">A</option>
+        <option value="1">B</option>
+        <option value="2">C</option>
+        <option value="3">O</option>
+        <option value="4">N</option>
+        <option value="5" selected>M</option>
+        <option value="6">L</option>
+        <option value="7">K</option>
+      </select>
+    </div>
+    <button class="btn-done" id="doneSettings" type="button">適用する</button>
+  </div>
+</div>
+
+<script>
+const CLASS_NAMES = ["1組", "2組", "3組", "4組", "5組", "6組", "7組", "8組"];
+const COURSE_NAMES = ["A", "B", "C", "O", "N", "M", "L", "K"];
+
+// Standard period times (minutes from midnight) for timeline indicator
+const PERIOD_TIMES = [
+  { p: 1, start: 8 * 60 + 40, end: 9 * 60 + 35 },
+  { p: 2, start: 9 * 60 + 45, end: 10 * 60 + 40 },
+  { p: 3, start: 10 * 60 + 50, end: 11 * 60 + 45 },
+  { p: 4, start: 12 * 60 + 40, end: 13 * 60 + 35 },
+  { p: 5, start: 13 * 60 + 45, end: 14 * 60 + 40 },
+  { p: 6, start: 14 * 60 + 50, end: 15 * 60 + 45 },
+];
+
+const COURSE_BASE = {
+  mon1: ["理基AB：化, 生, 地", "理基AB：化, 生, 地", "地理", "物理", "化学", "物理", "化学", "化学"],
+  mon4: ["社ABN", "社ABN", "生物基礎", "化学", "社ABN", "化学", "物理", "物理"],
+  tue1: ["日本史", "理基BC：生, 地", "理基BC：生, 地", "地理/政経", "化学", "地理", "化学", "化学"],
+  tue4: ["体AMO", "社BCKL", "社BCKL", "体AMO", "生物", "体AMO", "社BCKL", "社BCKL"],
+  wed3: ["情報", "情報", "体CKN", "物理", "体CKN", "地理", "情報", "体CKN"],
+  wed4: ["日本史", "理基BC：生, 地", "理基BC：生, 地", "情報", "情報", "化学", "物理", "物理"],
+  wed5: ["社ABN", "社ABN", "生物基礎", "化学", "社ABN", "物理", "化学", "化学"],
+  wed6: ["地学基礎", "体BL", "情報", "地理/政経", "生物", "情報", "体BL", "情報"],
+  thu1: ["自習", "社BCKL", "社BCKL", "物理", "化学", "物理", "社BCKL", "社BCKL"],
+  thu4: ["日本史", "自習", "地理", "化学", "生物", "化学", "物理", "物理"],
+  fri1: ["社ABN", "社ABN", "情報", "化学", "社ABN", "情報", "物理", "情報"],
+  fri2: ["情報", "情報", "自習", "地理/政経", "化学", "地理", "情報", "物理"],
+  fri3: ["理基AB：化, 生, 地", "理基AB：化, 生, 地", "地理", "情報", "情報", "物理", "化学", "化学"],
+  fri6: ["地学基礎", "社BCKL", "社BCKL", "物理", "生物", "化学", "社BCKL", "社BCKL"],
+};
+
+function getSubjectStyle(subj) {
+  if (subj === "国語") return { cls: "s-kokugo", bg: "#F4DFE2", fg: "#8E2C3B" };
+  if (subj.startsWith("数")) return { cls: "s-math", bg: "#DCE6F2", fg: "#26538D" };
+  if (subj === "英語") return { cls: "s-eng", bg: "#E5DFF2", fg: "#4D398A" };
+  if (subj === "物理") return { cls: "s-phys", bg: "#E2F1E8", fg: "#1F6B43" };
+  if (subj === "化学") return { cls: "s-chem", bg: "#E5E8EE", fg: "#334155" };
+  if (subj.includes("地理") || subj.includes("日本史") || subj.startsWith("社")) return { cls: "s-soc", bg: "#F3EAD6", fg: "#7A5422" };
+  if (subj.includes("生物") || subj.includes("地学") || subj.startsWith("理基")) return { cls: "s-bio", bg: "#E7EEDB", fg: "#4A6326" };
+  if (subj === "情報") return { cls: "s-info", bg: "#DCEFF2", fg: "#1E6470" };
+  if (subj.startsWith("体")) return { cls: "s-pe", bg: "#F4E3D8", fg: "#8C4724" };
+  if (subj === "LHR") return { cls: "s-lhr", bg: "#ECEEF2", fg: "#475569" };
+  if (subj === "自習") return { cls: "s-self", bg: "#F6F7F9", fg: "#64748B" };
+  return { cls: "s-exam", bg: "#F6F0D8", fg: "#7A611C" };
+}
+
+// Dates use YYYY-MM-DD for accurate auto-detection (2026-11-30 .. 2027-01-18)
+const WEEKS = [
+  {
+    title: "第1週", range: "11/30〜12/4", startIso: "2026-11-30", endIso: "2026-12-06",
+    days: [
+      { iso: "2026-11-30", d: "11/30", dow: "月", slots: [
+        { s: 1, span: 1, type: "course", data: COURSE_BASE.mon1 },
+        { s: 2, span: 2, type: "class",  data: ["国語","国語","英語","英語","英語","数①","数①","数①"] },
+        { s: 4, span: 1, type: "course", data: COURSE_BASE.mon4 },
+        { s: 5, span: 2, type: "class",  data: ["数①","数①","数①","国語","国語","英語","英語","英語"] },
+      ]},
+      { iso: "2026-12-01", d: "12/1", dow: "火", slots: [
+        { s: 1, span: 1, type: "course", data: COURSE_BASE.tue1 },
+        { s: 2, span: 2, type: "class",  data: ["英語","英語","英語","数①","数①","数②","国語","国語"] },
+        { s: 4, span: 1, type: "course", data: COURSE_BASE.tue4 },
+        { s: 5, span: 2, type: "class",  data: ["国語","数②","国語","英語","英語","英語","数②","数②"] },
+      ]},
+      { iso: "2026-12-02", d: "12/2", dow: "水", slots: [
+        { s: 1, span: 2, type: "class",  data: ["数②","数①","数②","国語","国語","国語","英語","英語"] },
+        { s: 3, span: 1, type: "course", data: COURSE_BASE.wed3 },
+        { s: 4, span: 1, type: "course", data: COURSE_BASE.wed4 },
+        { s: 5, span: 1, type: "course", data: COURSE_BASE.wed5 },
+        { s: 6, span: 1, type: "course", data: COURSE_BASE.wed6 },
+      ]},
+      { iso: "2026-12-03", d: "12/3", dow: "木", slots: [
+        { s: 1, span: 1, type: "course", data: COURSE_BASE.thu1 },
+        { s: 2, span: 2, type: "class",  data: ["英語","英語","英語","数②","数②","数①","国語","国語"] },
+        { s: 4, span: 1, type: "course", data: COURSE_BASE.thu4 },
+        { s: 5, span: 2, type: "class",  data: ["国語","国語","数①","英語","英語","英語","数①","数①"] },
+      ]},
+      { iso: "2026-12-04", d: "12/4", dow: "金", slots: [
+        { s: 1, span: 1, type: "course", data: COURSE_BASE.fri1 },
+        { s: 2, span: 1, type: "course", data: COURSE_BASE.fri2 },
+        { s: 3, span: 1, type: "course", data: COURSE_BASE.fri3 },
+        { s: 4, span: 2, type: "class",  data: ["数①","国語","国語","数①","数①","国語","英語","英語"] },
+        { s: 6, span: 1, type: "course", data: COURSE_BASE.fri6 },
+      ]},
+    ]
+  },
+  {
+    title: "第2週", range: "12/7〜12/11", startIso: "2026-12-07", endIso: "2026-12-13",
+    days: [
+      { iso: "2026-12-07", d: "12/7", dow: "月", slots: [
+        { s: 1, span: 1, type: "course", data: COURSE_BASE.mon1 },
+        { s: 2, span: 2, type: "class",  data: ["英語","英語","英語","数②","数②","数②","国語","国語"] },
+        { s: 4, span: 1, type: "course", data: COURSE_BASE.mon4 },
+        { s: 5, span: 2, type: "class",  data: ["国語","国語","国語","英語","英語","英語","数②","数②"] },
+      ]},
+      { iso: "2026-12-08", d: "12/8", dow: "火", tag: "A特", slots: [
+        { s: 1, span: 2, type: "class",  data: ["数②","数②","数②","国語","国語","国語","英語","英語"] },
+        { s: 3, span: 1, type: "lhr" },
+        { s: 4, span: 1, type: "course", data: COURSE_BASE.tue4 },
+        { s: 5, span: 2, type: "class",  data: ["英語","英語","英語","数①","数①","数①","国語","国語"] },
+      ]},
+      { iso: "2026-12-09", d: "12/9", dow: "水", slots: [
+        { s: 1, span: 2, type: "class",  data: ["国語","英語","国語","英語","英語","国語","数①","数①"] },
+        { s: 3, span: 1, type: "course", data: COURSE_BASE.wed3 },
+        { s: 4, span: 1, type: "course", data: COURSE_BASE.wed4 },
+        { s: 5, span: 1, type: "course", data: COURSE_BASE.wed5 },
+        { s: 6, span: 1, type: "course", data: COURSE_BASE.wed6 },
+      ]},
+      { iso: "2026-12-10", d: "12/10", dow: "木", slots: [
+        { s: 1, span: 1, type: "course", data: COURSE_BASE.thu1 },
+        { s: 2, span: 2, type: "class",  data: ["数①","数①","数①","国語","国語","英語","英語","英語"] },
+        { s: 4, span: 1, type: "course", data: COURSE_BASE.thu4 },
+        { s: 5, span: 2, type: "class",  data: ["英語","英語","英語","数②","数②","数②","国語","国語"] },
+      ]},
+      { iso: "2026-12-11", d: "12/11", dow: "金", slots: [
+        { s: 1, span: 1, type: "course", data: COURSE_BASE.fri1 },
+        { s: 2, span: 1, type: "course", data: COURSE_BASE.fri2 },
+        { s: 3, span: 1, type: "course", data: COURSE_BASE.fri3 },
+        { s: 4, span: 2, type: "class",  data: ["国語","国語","国語","英語","英語","英語","数②","数②"] },
+        { s: 6, span: 1, type: "course", data: COURSE_BASE.fri6 },
+      ]},
+    ]
+  },
+  {
+    title: "第3週", range: "12/14〜12/18", startIso: "2026-12-14", endIso: "2026-12-20",
+    days: [
+      { iso: "2026-12-14", d: "12/14", dow: "月", slots: [
+        { s: 1, span: 1, type: "course", data: COURSE_BASE.mon1 },
+        { s: 2, span: 2, type: "class",  data: ["数②","数②","数②","国語","国語","国語","英語","英語"] },
+        { s: 4, span: 1, type: "course", data: COURSE_BASE.mon4 },
+        { s: 5, span: 2, type: "class",  data: ["英語","英語","英語","数①","数①","数①","国語","国語"] },
+      ]},
+      { iso: "2026-12-15", d: "12/15", dow: "火", slots: [
+        { s: 1, span: 1, type: "course", data: COURSE_BASE.tue1 },
+        { s: 2, span: 2, type: "class",  data: ["国語","国語","国語","英語","英語","英語","数①","数①"] },
+        { s: 4, span: 1, type: "course", data: COURSE_BASE.tue4 },
+        { s: 5, span: 2, type: "class",  data: ["数①","数①","数①","国語","国語","国語","英語","英語"] },
+      ]},
+      { iso: "2026-12-16", d: "12/16", dow: "水", slots: [
+        { s: 1, span: 2, type: "class",  data: ["英語","英語","英語","数②","数②","数②","国語","国語"] },
+        { s: 3, span: 1, type: "course", data: COURSE_BASE.wed3 },
+        { s: 4, span: 1, type: "course", data: COURSE_BASE.wed4 },
+        { s: 5, span: 1, type: "course", data: COURSE_BASE.wed5 },
+        { s: 6, span: 1, type: "course", data: COURSE_BASE.wed6 },
+      ]},
+      { iso: "2026-12-17", d: "12/17", dow: "木", slots: [
+        { s: 1, span: 1, type: "course", data: COURSE_BASE.thu1 },
+        { s: 2, span: 2, type: "class",  data: ["数②","国語","国語","英語","英語","英語","数②","数②"] },
+        { s: 4, span: 1, type: "course", data: COURSE_BASE.thu4 },
+        { s: 5, span: 2, type: "class",  data: ["英語","数②","数②","国語","国語","国語","英語","英語"] },
+      ]},
+      { iso: "2026-12-18", d: "12/18", dow: "金", tag: "P特", slots: [
+        { s: 1, span: 1, type: "course", data: COURSE_BASE.fri1 },
+        { s: 2, span: 1, type: "course", data: COURSE_BASE.fri2 },
+        { s: 3, span: 1, type: "course", data: COURSE_BASE.fri3 },
+        { s: 4, span: 2, type: "class",  data: ["英語","英語","英語","数①","数①","数①","国語","国語"] },
+        { s: 6, span: 1, type: "lhr" },
+      ]},
+    ]
+  },
+  {
+    title: "第4週", range: "12/21〜12/25", startIso: "2026-12-21", endIso: "2026-12-27",
+    days: [
+      { iso: "2026-12-21", d: "12/21", dow: "月", slots: [
+        { s: 1, span: 1, type: "course", data: COURSE_BASE.mon1 },
+        { s: 2, span: 2, type: "class",  data: ["国語","国語","国語","英語","英語","英語","数①","数①"] },
+        { s: 4, span: 1, type: "course", data: COURSE_BASE.mon4 },
+        { s: 5, span: 2, type: "class",  data: ["数①","数①","数①","国語","国語","国語","英語","英語"] },
+      ]},
+      { iso: "2026-12-22", d: "12/22", dow: "火", slots: [
+        { s: 1, span: 1, type: "course", data: COURSE_BASE.tue1 },
+        { s: 2, span: 2, type: "class",  data: ["英語","英語","英語","数②","数②","数②","国語","国語"] },
+        { s: 4, span: 1, type: "course", data: COURSE_BASE.tue4 },
+        { s: 5, span: 2, type: "class",  data: ["国語","国語","国語","英語","英語","英語","数②","数②"] },
+      ]},
+      { iso: "2026-12-23", d: "12/23", dow: "水", slots: [
+        { s: 1, span: 2, type: "class",  data: ["数②","数②","数②","国語","国語","国語","英語","英語"] },
+        { s: 3, span: 1, type: "course", data: COURSE_BASE.wed3 },
+        { s: 4, span: 1, type: "course", data: COURSE_BASE.wed4 },
+        { s: 5, span: 1, type: "course", data: COURSE_BASE.wed5 },
+        { s: 6, span: 1, type: "course", data: COURSE_BASE.wed6 },
+      ]},
+      { iso: "2026-12-24", d: "12/24", dow: "木", tag: "A特", slots: [
+        { s: 1, span: 2, type: "class",  data: ["英語","英語","英語","数①","数①","数①","国語","国語"] },
+        { s: 3, span: 1, type: "lhr" },
+        { s: 4, span: 1, type: "course", data: COURSE_BASE.thu4 },
+        { s: 5, span: 2, type: "class",  data: ["国語","国語","国語","英語","英語","英語","数①","数①"] },
+      ]},
+      { iso: "2026-12-25", d: "12/25", dow: "金", slots: [
+        { s: 1, span: 1, type: "course", data: COURSE_BASE.fri1 },
+        { s: 2, span: 1, type: "course", data: COURSE_BASE.fri2 },
+        { s: 3, span: 1, type: "course", data: COURSE_BASE.fri3 },
+        { s: 4, span: 2, type: "class",  data: ["数①","数①","数①","国語","国語","国語","英語","英語"] },
+        { s: 6, span: 1, type: "course", data: COURSE_BASE.fri6 },
+      ]},
+    ]
+  },
+  {
+    title: "第5週", range: "1/5〜1/8", startIso: "2027-01-04", endIso: "2027-01-10",
+    days: [
+      { iso: "2027-01-04", d: "1/4", dow: "月", emptyDay: true },
+      { iso: "2027-01-05", d: "1/5", dow: "火", slots: [
+        { s: 1, span: 6, type: "exam", title: "河合塾 Kパック模試", note: "8:40開始 / 共テ時計持参" }
+      ]},
+      { iso: "2027-01-06", d: "1/6", dow: "水", slots: [
+        { s: 1, span: 6, type: "exam", title: "河合塾 Kパック模試", note: "8:40開始 / 共テ時計持参" }
+      ]},
+      { iso: "2027-01-07", d: "1/7", dow: "木", slots: [
+        { s: 1, span: 1, type: "course", time: "9:00〜",  data: COURSE_BASE.thu1 },
+        { s: 2, span: 2, type: "class",  time: "11:10〜", data: ["英語","英語","英語","数②","数②","数②","国語","国語"] },
+        { s: 4, span: 1, type: "course", time: "13:45〜", data: COURSE_BASE.thu4 },
+        { s: 5, span: 2, type: "class",  time: "14:50〜", data: ["国語","国語","国語","英語","英語","英語","数②","数②"] },
+      ]},
+      { iso: "2027-01-08", d: "1/8", dow: "金", slots: [
+        { s: 1, span: 1, type: "course", time: "9:00〜",  data: COURSE_BASE.fri1 },
+        { s: 2, span: 1, type: "course", time: "10:05〜", data: COURSE_BASE.fri2 },
+        { s: 3, span: 1, type: "course", time: "11:10〜", data: COURSE_BASE.fri3 },
+        { s: 4, span: 2, type: "class",  time: "13:45〜", data: ["数②","数②","数②","国語","国語","国語","英語","英語"] },
+        { s: 6, span: 1, type: "course", time: "15:50〜", data: COURSE_BASE.fri6 },
+      ]},
+    ]
+  },
+  {
+    title: "最終週（第6週）", range: "1/12〜1/18", startIso: "2027-01-11", endIso: "2027-01-18",
+    days: [
+      { iso: "2027-01-11", d: "1/11", dow: "月", emptyDay: true },
+      { iso: "2027-01-12", d: "1/12", dow: "火", slots: [
+        { s: 1, span: 1, type: "course", data: COURSE_BASE.tue1 },
+        { s: 2, span: 2, type: "class",  data: ["英語","英語","英語","数①","数①","数①","国語","国語"] },
+        { s: 4, span: 1, type: "course", data: ["自習","社BCKL","社BCKL","物理","生物","物理","社BCKL","社BCKL"], chg: [0,3,5] },
+        { s: 5, span: 2, type: "class",  data: ["国語","国語","国語","英語","英語","英語","数①","数①"] },
+      ]},
+      { iso: "2027-01-13", d: "1/13", dow: "水", slots: [
+        { s: 1, span: 2, type: "class",  data: ["数①","数①","数①","国語","国語","国語","英語","英語"] },
+        { s: 3, span: 1, type: "course", data: ["情報","情報","自習","物理","化学","地理","情報","化学"], chg: [2,4,7] },
+        { s: 4, span: 1, type: "course", data: COURSE_BASE.wed4 },
+        { s: 5, span: 1, type: "course", data: ["社ABN","社ABN","生物基礎","物理","社ABN","物理","化学","化学"], chg: [3] },
+        { s: 6, span: 1, type: "course", data: ["地学基礎","自習","情報","地理/政経","生物","情報","化学","情報"], chg: [1,6] },
+      ]},
+      { iso: "2027-01-14", d: "1/14", dow: "木", slots: [
+        { s: 1, span: 1, type: "course", data: COURSE_BASE.thu1 },
+        { s: 2, span: 2, type: "class",  data: ["英語","英語","英語","数②","数②","数②","国語","国語"] },
+        { s: 4, span: 1, type: "course", data: COURSE_BASE.thu4 },
+        { s: 5, span: 2, type: "class",  data: ["国語","国語","国語","英語","英語","英語","数②","数②"] },
+      ]},
+      { iso: "2027-01-15", d: "1/15", dow: "金", tag: "A特", slots: [
+        { s: 1, span: 2, type: "class",  data: ["数②","数②","数②","国語","国語","国語","英語","英語"] },
+        { s: 3, span: 1, type: "lhr" },
+      ]},
+    ],
+    after: [
+      { d: "1/16 土", title: "共通テスト 第1日目", note: "健闘を祈る", kind: "" },
+      { d: "1/17 日", title: "共通テスト 第2日目", note: "最後まで頑張れ", kind: "" },
+      { d: "1/18 月", title: "8:40〜 自己採点・リサーチ提出", note: "遅刻厳禁 / 持参: 全問題冊子・スマホ等の通信端末・筆記具（事前登録済ませる）", kind: "selfcheck" },
+    ]
+  }
+];
+
+const classSel = document.getElementById("classSelect");
+const courseSel = document.getElementById("courseSelect");
+const badge = document.getElementById("currentBadge");
+const root = document.getElementById("scheduleRoot");
+const tabs = document.querySelectorAll(".w-tab");
+const modal = document.getElementById("settingsModal");
+
+function toIsoDate(dt) {
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth() + 1).padStart(2, "0");
+  const d = String(dt.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function detectInitialWeek() {
+  const todayIso = toIsoDate(new Date());
+  for (let i = 0; i < WEEKS.length; i++) {
+    if (todayIso >= WEEKS[i].startIso && todayIso <= WEEKS[i].endIso) {
+      return String(i);
+    }
+  }
+  return "all";
+}
+
+let activeWeek = detectInitialWeek();
+tabs.forEach(b => {
+  b.classList.toggle("active", b.dataset.week === activeWeek);
+});
+
+try {
+  const savedC = localStorage.getItem("tt_class");
+  const savedM = localStorage.getItem("tt_course");
+  if (savedC !== null) classSel.value = savedC;
+  if (savedM !== null) courseSel.value = savedM;
+} catch (e) {}
+
+function resolveSlot(slot, ci, mi) {
+  if (slot.type === "exam") {
+    return { subj: slot.title, note: slot.note, style: getSubjectStyle("模試"), changed: false, time: "" };
+  }
+  let subj = "", isChanged = false;
+  if (slot.type === "class") {
+    subj = slot.data[ci];
+  } else if (slot.type === "course") {
+    subj = slot.data[mi];
+    isChanged = Array.isArray(slot.chg) && slot.chg.includes(mi);
+  } else {
+    subj = "LHR";
+  }
+  return { subj, note: "", style: getSubjectStyle(subj), changed: isChanged, time: slot.time || "" };
+}
+
+function render() {
+  const ci = parseInt(classSel.value, 10);
+  const mi = parseInt(courseSel.value, 10);
+  const todayIso = toIsoDate(new Date());
+  badge.textContent = `${CLASS_NAMES[ci]} × 講座${COURSE_NAMES[mi]}`;
+
+  let html = "";
+  WEEKS.forEach((w, wi) => {
+    if (activeWeek !== "all" && String(wi) !== activeWeek) return;
+
+    let gridItems = `<div class="tt-corner" style="grid-column:1;grid-row:1;">限</div>`;
+    w.days.forEach((day, di) => {
+      const col = di + 2;
+      const isToday = day.iso === todayIso;
+      const tagHtml = day.tag ? `<span class="tag-pill">${day.tag}</span>` : "";
+      gridItems += `
+        <div class="tt-day-hdr ${isToday ? "is-today" : ""}" data-col="${di}" style="grid-column:${col};grid-row:1;">
+          <div class="tt-day-date">${day.emptyDay ? "—" : day.d}</div>
+          <div class="tt-day-dow">${day.dow}${tagHtml}</div>
+        </div>`;
+    });
+
+    for (let p = 1; p <= 6; p++) {
+      gridItems += `<div class="tt-p-hdr" data-p="${p}" style="grid-column:1;grid-row:${p + 1};">${p}</div>`;
+    }
+
+    w.days.forEach((day, di) => {
+      const col = di + 2;
+      if (day.emptyDay) {
+        gridItems += `<div class="tt-cell empty" style="grid-column:${col};grid-row:2 / 8;"><span class="c-note">休み</span></div>`;
+        return;
+      }
+      const covered = new Set();
+      day.slots.forEach(s => {
+        for (let k = s.s; k < s.s + s.span; k++) covered.add(k);
+        const rStart = s.s + 1;
+        const rEnd = s.s + s.span + 1;
+        const info = resolveSlot(s, ci, mi);
+        const chgCls = info.changed ? " changed" : "";
+        const chgBadge = info.changed ? '<span class="tag-pill">変更</span>' : "";
+        const timeHtml = info.time ? `<span class="c-time">${info.time}</span>` : "";
+        const noteHtml = info.note ? `<div class="c-note">${info.note}</div>` : "";
+
+        gridItems += `
+          <div class="tt-cell ${info.style.cls}${chgCls}" style="grid-column:${col};grid-row:${rStart} / ${rEnd};">
+            ${timeHtml}
+            ${chgBadge}
+            <div class="c-subj">${info.subj}</div>
+            ${noteHtml}
+          </div>`;
+      });
+
+      for (let p = 1; p <= 6; p++) {
+        if (!covered.has(p)) {
+          gridItems += `<div class="tt-cell empty" style="grid-column:${col};grid-row:${p + 1};"></div>`;
+        }
+      }
+    });
+
+    let afterHtml = "";
+    if (w.after && w.after.length) {
+      afterHtml = `<div class="after-list">` + w.after.map(a => `
+        <div class="after-row ${a.kind}">
+          <div class="after-date">${a.d}</div>
+          <div class="after-body">
+            <div class="after-title">${a.title}</div>
+            <div class="after-note">${a.note}</div>
+          </div>
+        </div>`).join("") + `</div>`;
+    }
+
+    html += `
+      <section class="week-card" data-week-idx="${wi}">
+        <div class="week-hdr">
+          <div class="w-hdr-left">
+            <span class="w-title">${w.title}</span>
+            <span class="w-range">${w.range}</span>
+          </div>
+          <button class="btn-save" type="button" onclick="saveWeekImage(${wi})">画像保存</button>
+        </div>
+        <div class="tt-wrap">
+          <div class="tt-grid">${gridItems}</div>
+        </div>
+        ${afterHtml}
+      </section>`;
+  });
+  root.innerHTML = html;
+  updateTimelineIndicators();
+}
+
+function updateTimelineIndicators() {
+  const now = new Date();
+  const todayIso = toIsoDate(now);
+  const curMin = now.getHours() * 60 + now.getMinutes();
+  const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+  document.querySelectorAll(".today-col-box, .now-line").forEach(el => el.remove());
+
+  document.querySelectorAll(".week-card").forEach(card => {
+    const wi = parseInt(card.dataset.weekIdx, 10);
+    const w = WEEKS[wi];
+    const di = w.days.findIndex(d => d.iso === todayIso);
+    if (di === -1) return;
+
+    const wrap = card.querySelector(".tt-wrap");
+    const hdr = card.querySelector(`.tt-day-hdr[data-col="${di}"]`);
+    const p1 = card.querySelector(`.tt-p-hdr[data-p="1"]`);
+    const p6 = card.querySelector(`.tt-p-hdr[data-p="6"]`);
+    if (!wrap || !hdr || !p1 || !p6) return;
+
+    const wrapRect = wrap.getBoundingClientRect();
+    const hdrRect = hdr.getBoundingClientRect();
+    const p1Rect = p1.getBoundingClientRect();
+    const p6Rect = p6.getBoundingClientRect();
+
+    // Draw today column outline
+    const box = document.createElement("div");
+    box.className = "today-col-box";
+    box.style.left = `${hdrRect.left - wrapRect.left - 1}px`;
+    box.style.top = `${hdrRect.top - wrapRect.top - 1}px`;
+    box.style.width = `${hdrRect.width + 2}px`;
+    box.style.height = `${p6Rect.bottom - hdrRect.top + 2}px`;
+    wrap.appendChild(box);
+
+    // Compute Y position from current time
+    let lineY = null;
+    if (curMin < PERIOD_TIMES[0].start) {
+      lineY = p1Rect.top - wrapRect.top;
+    } else if (curMin >= PERIOD_TIMES[5].end) {
+      lineY = p6Rect.bottom - wrapRect.top;
+    } else {
+      for (let i = 0; i < PERIOD_TIMES.length; i++) {
+        const pt = PERIOD_TIMES[i];
+        const pEl = card.querySelector(`.tt-p-hdr[data-p="${pt.p}"]`);
+        const r = pEl.getBoundingClientRect();
+        if (curMin >= pt.start && curMin <= pt.end) {
+          const frac = (curMin - pt.start) / (pt.end - pt.start);
+          lineY = (r.top - wrapRect.top) + r.height * frac;
+          break;
+        }
+        if (i < PERIOD_TIMES.length - 1 && curMin > pt.end && curMin < PERIOD_TIMES[i + 1].start) {
+          const nextR = card.querySelector(`.tt-p-hdr[data-p="${pt.p + 1}"]`).getBoundingClientRect();
+          lineY = ((r.bottom + nextR.top) / 2) - wrapRect.top;
+          break;
+        }
+      }
+    }
+
+    if (lineY !== null) {
+      const line = document.createElement("div");
+      line.className = "now-line";
+      line.style.left = `${hdrRect.left - wrapRect.left + 2}px`;
+      line.style.width = `${hdrRect.width - 4}px`;
+      line.style.top = `${lineY}px`;
+      
+      wrap.appendChild(line);
+    }
+  });
+}
+
+function wrapLines(ctx, text, maxW) {
+  const lines = [];
+  let cur = "";
+  for (const ch of text) {
+    if (ctx.measureText(cur + ch).width > maxW && cur.length > 0) {
+      lines.push(cur);
+      cur = ch;
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+function saveWeekImage(wi) {
+  const ci = parseInt(classSel.value, 10);
+  const mi = parseInt(courseSel.value, 10);
+  const w = WEEKS[wi];
+
+  const W = 1080;
+  const pad = 28;
+  const hdrH = 110;
+  const dayHdrH = 74;
+  const rowH = 112;
+  const axisW = 62;
+  const colW = (W - pad * 2 - axisW) / 5;
+  const gridTop = pad + hdrH;
+  const gridH = dayHdrH + rowH * 6;
+  const afterH = (w.after && w.after.length) ? (w.after.length * 92 + 20) : 0;
+  const H = gridTop + gridH + afterH + pad;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#F7F8FA";
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = "#1E293B";
+  ctx.font = "700 34px -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif";
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+  ctx.fillText(`${w.title}（${w.range}）`, pad, pad + 36);
+
+  ctx.fillStyle = "#64748B";
+  ctx.font = "600 24px -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif";
+  ctx.fillText(`${CLASS_NAMES[ci]} × 講座${COURSE_NAMES[mi]}`, pad, pad + 78);
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(pad, gridTop, W - pad * 2, gridH);
+  ctx.strokeStyle = "#E5E7EB";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(pad, gridTop, W - pad * 2, gridH);
+
+  ctx.fillStyle = "#F8FAFC";
+  ctx.fillRect(pad, gridTop, axisW, dayHdrH);
+  ctx.fillStyle = "#94A3B8";
+  ctx.font = "700 20px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("限", pad + axisW / 2, gridTop + dayHdrH / 2);
+
+  w.days.forEach((day, di) => {
+    const x = pad + axisW + di * colW;
+    ctx.fillStyle = "#F8FAFC";
+    ctx.fillRect(x, gridTop, colW, dayHdrH);
+    ctx.strokeStyle = "#E5E7EB";
+    ctx.strokeRect(x, gridTop, colW, dayHdrH);
+
+    ctx.fillStyle = "#1E293B";
+    ctx.font = "700 22px sans-serif";
+    ctx.fillText(day.emptyDay ? "—" : day.d, x + colW / 2, gridTop + 24);
+
+    ctx.fillStyle = "#64748B";
+    ctx.font = "700 18px sans-serif";
+    const dowTxt = day.tag ? `${day.dow} [${day.tag}]` : day.dow;
+    ctx.fillText(dowTxt, x + colW / 2, gridTop + 52);
+  });
+
+  for (let p = 1; p <= 6; p++) {
+    const y = gridTop + dayHdrH + (p - 1) * rowH;
+    ctx.fillStyle = "#F8FAFC";
+    ctx.fillRect(pad, y, axisW, rowH);
+    ctx.strokeStyle = "#E5E7EB";
+    ctx.strokeRect(pad, y, axisW, rowH);
+    ctx.fillStyle = "#64748B";
+    ctx.font = "700 22px sans-serif";
+    ctx.fillText(String(p), pad + axisW / 2, y + rowH / 2);
+  }
+
+  w.days.forEach((day, di) => {
+    const x = pad + axisW + di * colW;
+    if (day.emptyDay) {
+      const y = gridTop + dayHdrH;
+      ctx.fillStyle = "#F8FAFC";
+      ctx.fillRect(x, y, colW, rowH * 6);
+      ctx.strokeStyle = "#E5E7EB";
+      ctx.strokeRect(x, y, colW, rowH * 6);
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "600 22px sans-serif";
+      ctx.fillText("休み", x + colW / 2, y + rowH * 3);
+      return;
+    }
+
+    const covered = new Set();
+    day.slots.forEach(s => {
+      for (let k = s.s; k < s.s + s.span; k++) covered.add(k);
+      const y = gridTop + dayHdrH + (s.s - 1) * rowH;
+      const ch = s.span * rowH;
+      const info = resolveSlot(s, ci, mi);
+
+      ctx.fillStyle = info.style.bg;
+      ctx.fillRect(x + 2, y + 2, colW - 4, ch - 4);
+      if (info.changed) {
+        ctx.strokeStyle = "rgba(142, 44, 59, 0.55)";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x + 3, y + 3, colW - 6, ch - 6);
+      }
+
+      ctx.font = "700 24px -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif";
+      const lines = wrapLines(ctx, info.subj, colW - 20);
+      const lineH = 29;
+      const totalTextH = lines.length * lineH + (info.time ? 24 : 0) + (info.changed ? 24 : 0);
+      let curY = y + (ch - totalTextH) / 2 + lineH / 2;
+
+      if (info.time) {
+        ctx.fillStyle = info.style.fg;
+        ctx.font = "600 17px sans-serif";
+        ctx.fillText(info.time, x + colW / 2, curY - 4);
+        curY += 24;
+      }
+      if (info.changed) {
+        ctx.fillStyle = "#334155";
+        ctx.font = "700 16px sans-serif";
+        ctx.fillText("[変更]", x + colW / 2, curY - 4);
+        curY += 24;
+      }
+
+      ctx.fillStyle = info.style.fg;
+      ctx.font = "700 24px -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif";
+      lines.forEach(ln => {
+        ctx.fillText(ln, x + colW / 2, curY);
+        curY += lineH;
+      });
+    });
+
+    for (let p = 1; p <= 6; p++) {
+      if (!covered.has(p)) {
+        const y = gridTop + dayHdrH + (p - 1) * rowH;
+        ctx.fillStyle = "#F8FAFC";
+        ctx.fillRect(x + 2, y + 2, colW - 4, rowH - 4);
+      }
+    }
+  });
+
+  if (w.after && w.after.length) {
+    let ay = gridTop + gridH + 20;
+    w.after.forEach(a => {
+      ctx.fillStyle = a.kind === "selfcheck" ? "#EEF4FA" : "#F9F2F3";
+      ctx.fillRect(pad, ay, W - pad * 2, 82);
+      ctx.strokeStyle = "#E5E7EB";
+      ctx.strokeRect(pad, ay, W - pad * 2, 82);
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#1E293B";
+      ctx.font = "700 21px sans-serif";
+      ctx.fillText(`${a.d}  ${a.title}`, pad + 16, ay + 28);
+      ctx.fillStyle = "#64748B";
+      ctx.font = "500 17px sans-serif";
+      ctx.fillText(a.note, pad + 16, ay + 58);
+      ay += 92;
+    });
+  }
+
+  const link = document.createElement("a");
+  link.download = `timetable_week${wi + 1}_${CLASS_NAMES[ci]}_${COURSE_NAMES[mi]}.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+}
+
+document.getElementById("openSettings").addEventListener("click", () => {
+  modal.classList.add("open");
+});
+function closeModal() {
+  modal.classList.remove("open");
+  try {
+    localStorage.setItem("tt_class", classSel.value);
+    localStorage.setItem("tt_course", courseSel.value);
+  } catch (e) {}
+  render();
+}
+document.getElementById("closeSettings").addEventListener("click", closeModal);
+document.getElementById("doneSettings").addEventListener("click", closeModal);
+modal.addEventListener("click", e => {
+  if (e.target === modal) closeModal();
+});
+
+tabs.forEach(btn => {
+  btn.addEventListener("click", () => {
+    tabs.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeWeek = btn.dataset.week;
+    render();
+  });
+});
+
+window.addEventListener("resize", updateTimelineIndicators);
+setInterval(updateTimelineIndicators, 60000);
+
+render();
+</script>
+
+<div class="install-toast" id="installToast" hidden role="dialog" aria-labelledby="installToastTitle">
+  <div class="install-mark" aria-hidden="true"></div>
+  <div class="install-toast-text">
+    <div class="install-toast-title" id="installToastTitle">ホーム画面に追加</div>
+    <div class="install-toast-body" id="installToastBody">アプリのように、時間割をすぐ開けます。</div>
+  </div>
+  <button class="install-toast-go" id="installToastGo" type="button">インストール</button>
+  <button class="install-toast-x" id="installToastX" type="button" aria-label="閉じる">×</button>
+</div>
+<script>
+(function () {
+  var KEY = "tt_pwa_prompt_dismissed";
+  var headerBtn = document.getElementById("installHeader");
+  var toast = document.getElementById("installToast");
+  var toastBody = document.getElementById("installToastBody");
+  var toastGo = document.getElementById("installToastGo");
+  var deferred = null;
+  var mode = "generic";
+
+  function standalone() {
+    return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  }
+  function dismissed() {
+    try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; }
+  }
+  function rememberDismiss() {
+    try { localStorage.setItem(KEY, "1"); } catch (e) {}
+    toast.hidden = true;
+  }
+  function showPromptOnce() {
+    if (standalone()) return;
+    headerBtn.hidden = false;
+    if (dismissed()) return;
+    toast.hidden = false;
+    try { localStorage.setItem(KEY, "1"); } catch (e) {}
+  }
+
+  var ua = navigator.userAgent || "";
+  var isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  if (isIOS && !standalone()) {
+    mode = "ios";
+    toastBody.textContent = "Safariの共有ボタンから「ホーム画面に追加」を選んでください。";
+    toastGo.textContent = "わかった";
+    showPromptOnce();
+  }
+
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferred = e;
+    mode = "native";
+    toastBody.textContent = "ホーム画面から、アプリのようにすぐ開けます。";
+    toastGo.textContent = "インストール";
+    showPromptOnce();
+  });
+
+  window.addEventListener("appinstalled", function () {
+    headerBtn.hidden = true;
+    toast.hidden = true;
+    try { localStorage.setItem(KEY, "1"); } catch (e) {}
+  });
+
+  function act() {
+    if (deferred) {
+      var promptEvent = deferred;
+      deferred = null;
+      promptEvent.prompt();
+      promptEvent.userChoice.then(function (choice) {
+        rememberDismiss();
+        if (choice && choice.outcome === "accepted") headerBtn.hidden = true;
+      }).catch(function () {
+        rememberDismiss();
+      });
+      return;
+    }
+    if (mode === "ios") {
+      toastBody.textContent = "Safariの共有ボタンから「ホーム画面に追加」を選んでください。";
+      toastGo.textContent = "わかった";
+      toast.hidden = false;
+      return;
+    }
+    toastBody.textContent = "ブラウザのメニュー（⋮）から「アプリをインストール」または「ホーム画面に追加」を選んでください。";
+    toastGo.textContent = "わかった";
+    toast.hidden = false;
+    mode = "manual";
+  }
+
+  toastGo.addEventListener("click", function () {
+    if (mode === "ios" || mode === "manual") {
+      rememberDismiss();
+      return;
+    }
+    act();
+  });
+  headerBtn.addEventListener("click", act);
+  document.getElementById("installToastX").addEventListener("click", rememberDismiss);
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
