@@ -551,7 +551,7 @@
       </select>
     </div>
     <div class="ctrl-box">
-      <label for="setupCourse">講座（55分枠）</label>
+      <label for="setupCourse">講座</label>
       <select id="setupCourse">
         <option value="" selected>選択してください</option>
         <option value="0">A</option>
@@ -580,7 +580,7 @@
 
   <main id="scheduleRoot"></main>
 
-  <p class="footer-note">この時間割はAIで作成しています。内容に誤りがあっても保証しません。</p>
+  <p class="footer-note">この時間割はAIで作成されました。内容に誤りがあっても保証しません。</p>
   </div>
 </div>
 
@@ -605,7 +605,7 @@
       </select>
     </div>
     <div class="ctrl-box">
-      <label for="courseSelect">講座（55分枠）</label>
+      <label for="courseSelect">講座</label>
       <select id="courseSelect">
         <option value="0">A</option>
         <option value="1">B</option>
@@ -1443,7 +1443,7 @@ if (savedChoice) render();
       return;
     }
     if (mode === "ios") {
-      toastBody.textContent = "Safariの共有ボタンから「ホーム画面に追加」を選んでください。";
+      toastBody.textContent = "ブラウザの共有ボタンから「ホーム画面に追加」を選んでください。";
       toastGo.textContent = "わかった";
       toast.hidden = false;
       return;
