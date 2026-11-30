@@ -2,26 +2,64 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>前期特編時間割</title>
-<link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#1E293B">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" id="metaThemeColor" content="#F7F8FA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="前期特編時間割">
+<title>前期特編時間割</title>
+<link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <style>
+  :root {
+    --bg: #F7F8FA;
+    --surface: #FFFFFF;
+    --surface-sub: #F8FAFC;
+    --border: #E5E7EB;
+    --border-strong: #CBD5E1;
+    --text: #1E293B;
+    --text-sub: #64748B;
+    --pill-bg: #F1F5F9;
+    --pill-fg: #475569;
+    --accent-bg: #1E293B;
+    --accent-fg: #FFFFFF;
+    --today-ring: #334155;
+    --modal-bg: #FFFFFF;
+    --after-exam: #F9F2F3;
+    --after-self: #EEF4FA;
+  }
+  html.dark {
+    --bg: #0F1115;
+    --surface: #181B22;
+    --surface-sub: #13161C;
+    --border: #2A2F3A;
+    --border-strong: #3A4150;
+    --text: #F1F5F9;
+    --text-sub: #94A3B8;
+    --pill-bg: #232833;
+    --pill-fg: #CBD5E1;
+    --accent-bg: #E2E8F0;
+    --accent-fg: #0F172A;
+    --today-ring: #E2E8F0;
+    --modal-bg: #1B1F27;
+    --after-exam: #2A1E21;
+    --after-self: #1C2533;
+  }
+
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
   html, body {
     width: 100%;
     max-width: 100%;
+    min-height: 100%;
     overflow-x: hidden;
-    background: #F7F8FA;
-    color: #1E293B;
+    background: var(--bg);
+    color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", sans-serif;
     -webkit-text-size-adjust: 100%;
+    transition: background 0.2s ease, color 0.2s ease;
   }
   .container {
     width: 100%;
@@ -36,8 +74,8 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    background: #FFFFFF;
-    border: 1px solid #E5E7EB;
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 12px;
     padding: 10px 12px;
     margin-bottom: 10px;
@@ -54,32 +92,65 @@
   .sel-pill {
     font-size: 12px;
     font-weight: 600;
-    background: #F1F5F9;
-    color: #475569;
+    background: var(--pill-bg);
+    color: var(--pill-fg);
     padding: 2px 8px;
     border-radius: 999px;
   }
   .top-sub {
     font-size: 11px;
-    color: #64748B;
+    color: var(--text-sub);
     margin-top: 2px;
   }
-  .btn-settings {
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     flex-shrink: 0;
+  }
+  .btn-icon {
+    background: var(--pill-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .btn-pwa {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    background: #1E293B;
-    color: #FFFFFF;
+    background: var(--pill-bg);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    height: 32px;
+    padding: 0 9px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-settings {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--accent-bg);
+    color: var(--accent-fg);
     border: none;
     border-radius: 8px;
-    padding: 7px 12px;
+    height: 32px;
+    padding: 0 11px;
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
   }
-  .btn-settings:active { opacity: 0.85; }
+  .btn-settings:active, .btn-icon:active, .btn-pwa:active { opacity: 0.8; }
 
   /* Week Tabs */
   .week-tabs {
@@ -89,9 +160,9 @@
     margin-bottom: 10px;
   }
   .w-tab {
-    border: 1px solid #E5E7EB;
-    background: #FFFFFF;
-    color: #64748B;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-sub);
     font-size: 12px;
     font-weight: 600;
     padding: 5px 11px;
@@ -100,15 +171,15 @@
     white-space: nowrap;
   }
   .w-tab.active {
-    background: #1E293B;
-    color: #FFFFFF;
-    border-color: #1E293B;
+    background: var(--accent-bg);
+    color: var(--accent-fg);
+    border-color: var(--accent-bg);
   }
 
   /* Week Card */
   .week-card {
-    background: #FFFFFF;
-    border: 1px solid #E5E7EB;
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 14px;
     margin-bottom: 12px;
     overflow: hidden;
@@ -119,8 +190,8 @@
     align-items: center;
     gap: 8px;
     padding: 8px 12px;
-    background: #F8FAFC;
-    border-bottom: 1px solid #E5E7EB;
+    background: var(--surface-sub);
+    border-bottom: 1px solid var(--border);
   }
   .w-hdr-left {
     display: flex;
@@ -132,18 +203,18 @@
   .w-title {
     font-size: 14px;
     font-weight: 700;
-    color: #1E293B;
+    color: var(--text);
   }
   .w-range {
     font-size: 11px;
-    color: #64748B;
+    color: var(--text-sub);
     white-space: nowrap;
   }
   .btn-save {
     flex-shrink: 0;
-    background: #FFFFFF;
-    color: #334155;
-    border: 1px solid #CBD5E1;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
     border-radius: 7px;
     padding: 4px 9px;
     font-size: 11px;
@@ -151,7 +222,7 @@
     cursor: pointer;
     white-space: nowrap;
   }
-  .btn-save:active { background: #F1F5F9; }
+  .btn-save:active { opacity: 0.75; }
 
   /* Vertical Timetable Grid */
   .tt-wrap {
@@ -163,7 +234,7 @@
     grid-template-columns: 28px repeat(5, minmax(0, 1fr));
     grid-template-rows: auto repeat(6, minmax(54px, auto));
     width: 100%;
-    background: #FFFFFF;
+    background: var(--surface);
     gap: 2px;
     padding: 4px;
   }
@@ -173,7 +244,7 @@
     justify-content: center;
     font-size: 10px;
     font-weight: 600;
-    color: #94A3B8;
+    color: var(--text-sub);
     padding: 4px 2px;
   }
   .tt-day-hdr {
@@ -182,9 +253,7 @@
     min-width: 0;
     border-radius: 6px;
   }
-  .tt-day-hdr.is-today {
-    color: #DC2626;
-  }
+  .tt-day-hdr.is-today { color: #EF4444; }
   .tt-day-date {
     font-size: 11px;
     font-weight: 700;
@@ -192,18 +261,16 @@
   }
   .tt-day-dow {
     font-size: 10px;
-    color: #64748B;
+    color: var(--text-sub);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 3px;
   }
-  .tt-day-hdr.is-today .tt-day-dow {
-    color: #DC2626;
-  }
+  .tt-day-hdr.is-today .tt-day-dow { color: #EF4444; }
   .tag-pill {
-    background: #E2E8F0;
-    color: #334155;
+    background: var(--pill-bg);
+    color: var(--pill-fg);
     font-size: 9px;
     font-weight: 700;
     padding: 0 4px;
@@ -216,11 +283,11 @@
     justify-content: center;
     font-size: 11px;
     font-weight: 600;
-    color: #64748B;
+    color: var(--text-sub);
     padding: 4px 2px;
   }
   .tt-cell {
-    background: #F8FAFC;
+    background: var(--surface-sub);
     border-radius: 8px;
     padding: 5px 4px;
     min-width: 0;
@@ -232,9 +299,9 @@
     gap: 2px;
     position: relative;
   }
-  .tt-cell.empty { background: #F8FAFC; }
+  .tt-cell.empty { background: var(--surface-sub); }
   .tt-cell.changed {
-    box-shadow: inset 0 0 0 1.5px rgba(142, 44, 59, 0.55);
+    box-shadow: inset 0 0 0 1.5px rgba(220, 38, 38, 0.55);
   }
   .c-subj {
     font-size: 12px;
@@ -256,16 +323,14 @@
     overflow-wrap: anywhere;
   }
 
-  /* Today column highlight frame */
+  /* Today highlight & timeline */
   .today-col-box {
     position: absolute;
     pointer-events: none;
-    border: 1.5px solid #334155;
+    border: 1.5px solid var(--today-ring);
     border-radius: 10px;
     z-index: 3;
   }
-
-  /* Timeline current-time indicator */
   .now-line {
     position: absolute;
     pointer-events: none;
@@ -283,20 +348,8 @@
     border-radius: 50%;
     background: #EF4444;
   }
-  .now-time-tip {
-    position: absolute;
-    right: 2px;
-    top: -15px;
-    font-size: 9px;
-    font-weight: 700;
-    color: #EF4444;
-    background: rgba(255, 255, 255, 0.92);
-    padding: 0 4px;
-    border-radius: 4px;
-    line-height: 1.3;
-  }
 
-  /* Muted Pastel Subject Colors (matching screenshot) */
+  /* Subject Colors: Light */
   .s-kokugo { background: #F4DFE2; color: #8E2C3B; }
   .s-math   { background: #DCE6F2; color: #26538D; }
   .s-eng    { background: #E5DFF2; color: #4D398A; }
@@ -310,97 +363,96 @@
   .s-self   { background: #F6F7F9; color: #64748B; }
   .s-exam   { background: #F6F0D8; color: #7A611C; }
 
+  /* Subject Colors: Dark */
+  html.dark .s-kokugo { background: #3A2328; color: #F0B8C0; }
+  html.dark .s-math   { background: #223044; color: #A9C7F5; }
+  html.dark .s-eng    { background: #2E2842; color: #C7B8F2; }
+  html.dark .s-phys   { background: #1F352A; color: #9EDBB9; }
+  html.dark .s-chem   { background: #262C36; color: #CBD5E1; }
+  html.dark .s-soc    { background: #382E1E; color: #E8D0A2; }
+  html.dark .s-bio    { background: #28341F; color: #C3DAA0; }
+  html.dark .s-info   { background: #1E3238; color: #A2D8E0; }
+  html.dark .s-pe     { background: #3A2921; color: #EDC0AA; }
+  html.dark .s-lhr    { background: #272C35; color: #94A3B8; }
+  html.dark .s-self   { background: #1B2029; color: #64748B; }
+  html.dark .s-exam   { background: #38311C; color: #E8D598; }
+
   /* Post-week events */
-  .after-list { border-top: 1px solid #E5E7EB; }
+  .after-list { border-top: 1px solid var(--border); }
   .after-row {
     display: flex;
     align-items: center;
     gap: 10px;
     padding: 8px 12px;
-    border-bottom: 1px solid #F1F5F9;
-    background: #F9F2F3;
+    border-bottom: 1px solid var(--border);
+    background: var(--after-exam);
   }
-  .after-row.selfcheck { background: #EEF4FA; }
+  .after-row.selfcheck { background: var(--after-self); }
   .after-row:last-child { border-bottom: none; }
   .after-date {
     width: 48px;
     flex-shrink: 0;
     font-size: 12px;
     font-weight: 700;
-    color: #1E293B;
+    color: var(--text);
     text-align: center;
   }
   .after-body { flex: 1; min-width: 0; }
-  .after-title { font-size: 13px; font-weight: 700; color: #1E293B; }
-  .after-note { font-size: 11px; color: #64748B; margin-top: 1px; overflow-wrap: anywhere; }
+  .after-title { font-size: 13px; font-weight: 700; color: var(--text); }
+  .after-note { font-size: 11px; color: var(--text-sub); margin-top: 1px; overflow-wrap: anywhere; }
 
-  .btn-settings[hidden],
-  .sel-pill[hidden],
-  #appMain[hidden],
-  #setupScreen[hidden] { display: none !important; }
-  .btn-done:disabled { opacity: 0.4; }
-
-  .setup-card {
-    background: #FFFFFF;
-    border: 1px solid #E5E7EB;
-    border-radius: 14px;
-    padding: 18px 16px 16px;
-  }
-  .setup-card h2 {
-    font-size: 18px;
-    font-weight: 700;
-    margin-bottom: 6px;
-  }
-  .setup-lead {
-    font-size: 13px;
-    color: #64748B;
-    line-height: 1.55;
-    margin-bottom: 14px;
-  }
   .footer-note {
     font-size: 11px;
-    color: #64748B;
+    color: var(--text-sub);
     text-align: center;
     margin-top: 8px;
     line-height: 1.5;
   }
 
-  /* Settings Modal */
+  /* Modals */
   .modal-backdrop {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.4);
+    background: rgba(0, 0, 0, 0.58);
     z-index: 100;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: 12px;
+    overflow-y: auto;
   }
   .modal-backdrop.open { display: flex; }
   .modal-box {
     width: 100%;
-    max-width: 360px;
-    background: #FFFFFF;
+    max-width: 380px;
+    background: var(--modal-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
     border-radius: 16px;
-    padding: 18px 16px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+    padding: 16px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    max-height: 94vh;
+    overflow-y: auto;
   }
+  .modal-box.wide { max-width: 440px; }
   .modal-hdr {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    margin-bottom: 14px;
+    align-items: flex-start;
+    margin-bottom: 12px;
   }
   .modal-hdr h2 { font-size: 16px; font-weight: 700; }
+  .modal-sub { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
   .modal-close {
-    background: #F1F5F9;
+    background: var(--pill-bg);
     border: none;
     border-radius: 999px;
     width: 28px;
     height: 28px;
     font-size: 16px;
     cursor: pointer;
-    color: #475569;
+    color: var(--text-sub);
+    flex-shrink: 0;
   }
   .ctrl-box {
     display: flex;
@@ -411,7 +463,7 @@
   .ctrl-box label {
     font-size: 12px;
     font-weight: 600;
-    color: #475569;
+    color: var(--text-sub);
   }
   .ctrl-box select {
     width: 100%;
@@ -419,46 +471,45 @@
     padding: 0 10px;
     font-size: 14px;
     font-weight: 600;
-    color: #1E293B;
-    background: #F8FAFC;
-    border: 1px solid #CBD5E1;
+    color: var(--text);
+    background: var(--surface-sub);
+    border: 1px solid var(--border-strong);
     border-radius: 8px;
     outline: none;
   }
-  .btn-done {
+  .btn-primary {
     width: 100%;
     height: 40px;
-    background: #1E293B;
-    color: #FFFFFF;
+    background: var(--accent-bg);
+    color: var(--accent-fg);
     border: none;
-    border-radius: 8px;
-    font-size: 14px;
+    border-radius: 9px;
+    font-size: 13px;
     font-weight: 700;
     cursor: pointer;
-    margin-top: 4px;
   }
+  .btn-primary:disabled { opacity: 0.4; cursor: default; }
 
-  .top-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
+  /* First-run setup */
+  .setup-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 16px 16px;
   }
-  .btn-install {
-    display: inline-flex;
-    align-items: center;
-    background: #FFFFFF;
-    color: #1E293B;
-    border: 1px solid #CBD5E1;
-    border-radius: 8px;
-    padding: 7px 10px;
-    font-size: 12px;
+  .setup-card h2 {
+    font-size: 18px;
     font-weight: 700;
-    cursor: pointer;
-    white-space: nowrap;
+    margin-bottom: 6px;
   }
-  .btn-install[hidden] { display: none !important; }
+  .setup-lead {
+    font-size: 13px;
+    color: var(--text-sub);
+    line-height: 1.55;
+    margin-bottom: 14px;
+  }
 
+  /* Install prompt */
   .install-toast {
     position: fixed;
     left: 12px;
@@ -467,8 +518,8 @@
     z-index: 80;
     max-width: 440px;
     margin: 0 auto;
-    background: #1E293B;
-    color: #FFFFFF;
+    background: var(--accent-bg);
+    color: var(--accent-fg);
     border-radius: 14px;
     padding: 12px;
     box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28);
@@ -476,7 +527,6 @@
     align-items: center;
     gap: 10px;
   }
-  .install-toast[hidden] { display: none !important; }
   .install-mark {
     width: 36px;
     height: 36px;
@@ -491,11 +541,11 @@
   }
   .install-toast-text { flex: 1; min-width: 0; }
   .install-toast-title { font-size: 13px; font-weight: 700; }
-  .install-toast-body { font-size: 11px; color: #CBD5E1; margin-top: 2px; line-height: 1.45; }
+  .install-toast-body { font-size: 11px; opacity: 0.78; margin-top: 2px; line-height: 1.45; }
   .install-toast-go {
     flex-shrink: 0;
-    background: #FFFFFF;
-    color: #1E293B;
+    background: var(--accent-fg);
+    color: var(--accent-bg);
     border: none;
     border-radius: 8px;
     padding: 8px 10px;
@@ -506,7 +556,8 @@
   .install-toast-x {
     flex-shrink: 0;
     background: transparent;
-    color: #E2E8F0;
+    color: var(--accent-fg);
+    opacity: 0.8;
     border: none;
     width: 28px;
     height: 28px;
@@ -515,6 +566,233 @@
     cursor: pointer;
   }
 
+  /* Wallpaper Editor Controls */
+  .wp-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .wp-lbl {
+    width: 58px;
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-sub);
+  }
+  .seg-group {
+    flex: 1;
+    display: flex;
+    background: var(--surface-sub);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .seg-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 4px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+  }
+  .custom-panel {
+    display: none;
+    margin-bottom: 10px;
+    padding-top: 2px;
+  }
+  .custom-panel.open { display: block; }
+  .swatch-list {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .swatch.active {
+    border-color: var(--text);
+    transform: scale(1.08);
+  }
+  .color-picker-wrap {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    position: relative;
+    cursor: pointer;
+    background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
+  }
+  .color-picker-wrap input {
+    position: absolute;
+    inset: -4px;
+    opacity: 0;
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+  }
+  .img-upload-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--pill-bg);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .slider-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .slider-wrap input[type="range"] {
+    flex: 1;
+    accent-color: var(--text);
+  }
+  .slider-val {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-sub);
+    width: 34px;
+    text-align: right;
+  }
+
+  /* Preview Stage */
+  .preview-wrap {
+    display: flex;
+    justify-content: center;
+    margin: 10px 0 6px;
+  }
+  .preview-stage {
+    position: relative;
+    width: 210px;
+    background: #000000;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    touch-action: none;
+    user-select: none;
+  }
+  .preview-bg-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+  }
+
+  .drag-box {
+    position: absolute;
+    border: 1.5px solid rgba(239, 68, 68, 0.85);
+    border-radius: 6px;
+    cursor: move;
+    z-index: 8;
+    touch-action: none;
+  }
+  .drag-box canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 5px;
+    pointer-events: none;
+  }
+
+  /* Center alignment guides IN FRONT OF the timetable image */
+  .guide-v, .guide-h {
+    position: absolute;
+    pointer-events: none;
+    display: none;
+    z-index: 20;
+  }
+  .guide-v {
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    border-left: 1.5px dashed rgba(239, 68, 68, 0.95);
+  }
+  .guide-h {
+    top: 50%;
+    left: 0;
+    right: 0;
+    border-top: 1.5px dashed rgba(239, 68, 68, 0.95);
+  }
+  .guide-v.show, .guide-h.show { display: block; }
+
+  .handle {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: #FFFFFF;
+    border: 1.5px solid #475569;
+    border-radius: 50%;
+    z-index: 12;
+  }
+  .handle.nw { left: -6px; top: -6px; cursor: nwse-resize; }
+  .handle.ne { right: -6px; top: -6px; cursor: nesw-resize; }
+  .handle.sw { left: -6px; bottom: -6px; cursor: nesw-resize; }
+  .handle.se { right: -6px; bottom: -6px; cursor: nwse-resize; }
+  .handle.n  { left: 50%; top: -5px; transform: translateX(-50%); width: 18px; height: 8px; border-radius: 4px; cursor: ns-resize; }
+  .handle.s  { left: 50%; bottom: -5px; transform: translateX(-50%); width: 18px; height: 8px; border-radius: 4px; cursor: ns-resize; }
+  .handle.w  { top: 50%; left: -5px; transform: translateY(-50%); width: 8px; height: 18px; border-radius: 4px; cursor: ew-resize; }
+  .handle.e  { top: 50%; right: -5px; transform: translateY(-50%); width: 8px; height: 18px; border-radius: 4px; cursor: ew-resize; }
+
+  .preview-hint {
+    font-size: 10px;
+    color: var(--text-sub);
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .wp-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .btn-secondary {
+    flex: 1;
+    height: 38px;
+    background: var(--pill-bg);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .wp-actions .btn-primary {
+    flex: 1.3;
+    height: 38px;
+  }
+  .pwa-guide {
+    font-size: 12px;
+    color: var(--text-sub);
+    line-height: 1.6;
+    margin-top: 8px;
+    padding: 10px;
+    background: var(--surface-sub);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
 </style>
 </head>
 <body>
@@ -522,13 +800,13 @@
   <header class="top-bar">
     <div class="top-left">
       <div class="top-title">
-        <span>前期特編時間割</span>
+        <span>時間割</span>
         <span class="sel-pill" id="currentBadge" hidden></span>
       </div>
       <div class="top-sub">3学年前期特編（11/30〜1/18）</div>
     </div>
     <div class="top-actions">
-      <button class="btn-install" id="installHeader" type="button" hidden>追加</button>
+      <button class="btn-pwa" id="installHeader" type="button" hidden>アプリ追加</button>
       <button class="btn-settings" id="openSettings" type="button" hidden>設定</button>
     </div>
   </header>
@@ -564,7 +842,7 @@
         <option value="7">K</option>
       </select>
     </div>
-    <button class="btn-done" id="setupDone" type="button" disabled>時間割を表示</button>
+    <button class="btn-primary" id="setupDone" type="button" disabled>時間割を表示</button>
   </section>
 
   <div id="appMain" hidden>
@@ -580,7 +858,7 @@
 
   <main id="scheduleRoot"></main>
 
-  <p class="footer-note">この時間割はAIで作成されました。内容に誤りがあっても保証しません。</p>
+  <p class="footer-note">※ 「A特」「P特」は特別時程の日、「変更」は通常時間割からの変更コマです。<br>※ 1/7・1/8の時刻は1コマ約1時間を目安に整理しています。<br>この時間割はAIで作成されました。内容に誤りがあっても保証しません。</p>
   </div>
 </div>
 
@@ -588,11 +866,11 @@
 <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-box">
     <div class="modal-hdr">
-      <h2 id="modalTitle">クラス・講座設定</h2>
+      <div><h2 id="modalTitle">設定</h2></div>
       <button class="modal-close" id="closeSettings" type="button" aria-label="閉じる">×</button>
     </div>
     <div class="ctrl-box">
-      <label for="classSelect">クラス</label>
+      <label for="classSelect">クラス（国語・数学・英語・LHR）</label>
       <select id="classSelect">
         <option value="0">1組</option>
         <option value="1">2組</option>
@@ -605,7 +883,7 @@
       </select>
     </div>
     <div class="ctrl-box">
-      <label for="courseSelect">講座</label>
+      <label for="courseSelect">講座（55分枠）</label>
       <select id="courseSelect">
         <option value="0">A</option>
         <option value="1">B</option>
@@ -617,7 +895,116 @@
         <option value="7">K</option>
       </select>
     </div>
-    <button class="btn-done" id="doneSettings" type="button">適用する</button>
+    <div class="ctrl-box">
+      <label>テーマ</label>
+      <div class="seg-group" id="themeModeSeg">
+        <button class="seg-btn active" data-val="system" type="button">端末の設定</button>
+        <button class="seg-btn" data-val="light" type="button">ライト</button>
+        <button class="seg-btn" data-val="dark" type="button">ダーク</button>
+      </div>
+    </div>
+    <button class="btn-primary" id="doneSettings" type="button">適用する</button>
+    <div class="pwa-guide" id="pwaGuide">
+      ホーム画面に追加：ブラウザの共有ボタン／メニューから「ホーム画面に追加」を選択するとアプリのように開けます。
+    </div>
+  </div>
+</div>
+
+<!-- Wallpaper Maker Modal -->
+<div class="modal-backdrop" id="wpModal" role="dialog" aria-modal="true" aria-labelledby="wpTitle">
+  <div class="modal-box wide">
+    <div class="modal-hdr">
+      <div>
+        <h2 id="wpTitle">壁紙を作る</h2>
+        <div class="modal-sub" id="wpResInfo">1170×2532（この画面の大きさ）</div>
+      </div>
+      <button class="modal-close" id="closeWp" type="button" aria-label="閉じる">×</button>
+    </div>
+
+    <div class="wp-row">
+      <span class="wp-lbl">背景</span>
+      <div class="seg-group" id="wpModeSeg">
+        <button class="seg-btn" data-val="light" type="button">ライト</button>
+        <button class="seg-btn active" data-val="dark" type="button">ダーク</button>
+        <button class="seg-btn" data-val="custom" type="button">カスタム</button>
+      </div>
+    </div>
+
+    <div class="custom-panel" id="wpCustomPanel">
+      <div class="wp-row">
+        <span class="wp-lbl">背景色</span>
+        <div class="swatch-list" id="wpSwatches">
+          <button class="swatch active" data-color="#1E293B" style="background:#1E293B;" type="button" aria-label="ネイビー"></button>
+          <button class="swatch" data-color="#1E352A" style="background:#1E352A;" type="button" aria-label="深緑"></button>
+          <button class="swatch" data-color="#2E263D" style="background:#2E263D;" type="button" aria-label="ダークパープル"></button>
+          <button class="swatch" data-color="#E6EEF5" style="background:#E6EEF5;" type="button" aria-label="淡ブルー"></button>
+          <button class="swatch" data-color="#F7E4E8" style="background:#F7E4E8;" type="button" aria-label="淡ピンク"></button>
+          <label class="color-picker-wrap" title="自由な色">
+            <input type="color" id="wpColorPicker" value="#1E293B">
+          </label>
+          <label class="img-upload-btn">
+            画像を選択
+            <input type="file" id="wpBgFile" accept="image/*" hidden>
+          </label>
+          <button class="img-upload-btn" id="wpBgClear" type="button" style="display:none;">解除</button>
+        </div>
+      </div>
+      <div class="wp-row">
+        <span class="wp-lbl">文字色</span>
+        <div class="seg-group" id="wpCardThemeSeg">
+          <button class="seg-btn active" data-val="auto" type="button">自動</button>
+          <button class="seg-btn" data-val="light" type="button">黒文字</button>
+          <button class="seg-btn" data-val="dark" type="button">白文字</button>
+        </div>
+      </div>
+      <div class="wp-row">
+        <span class="wp-lbl">教科の色</span>
+        <div class="seg-group" id="wpSubjColorSeg">
+          <button class="seg-btn active" data-val="color" type="button">カラー</button>
+          <button class="seg-btn" data-val="mono" type="button">無色</button>
+        </div>
+      </div>
+      <div class="wp-row">
+        <span class="wp-lbl">質感</span>
+        <div class="seg-group" id="wpOpacitySeg">
+          <button class="seg-btn active" data-val="opaque" type="button">不透明</button>
+          <button class="seg-btn" data-val="translucent" type="button">半透明</button>
+        </div>
+      </div>
+      <div class="wp-row" id="wpAlphaRow" style="display:none;">
+        <span class="wp-lbl">透明度</span>
+        <div class="slider-wrap">
+          <input type="range" id="wpAlphaSlider" min="15" max="95" value="70">
+          <span class="slider-val" id="wpAlphaVal">70%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="preview-wrap">
+      <div class="preview-stage" id="previewStage">
+        <canvas class="preview-bg-canvas" id="previewBgCanvas"></canvas>
+        <div class="drag-box" id="dragBox">
+          <canvas id="previewCardCanvas"></canvas>
+          <div class="handle nw" data-dir="nw"></div>
+          <div class="handle ne" data-dir="ne"></div>
+          <div class="handle sw" data-dir="sw"></div>
+          <div class="handle se" data-dir="se"></div>
+          <div class="handle n" data-dir="n"></div>
+          <div class="handle s" data-dir="s"></div>
+          <div class="handle w" data-dir="w"></div>
+          <div class="handle e" data-dir="e"></div>
+        </div>
+        <div class="guide-v" id="guideV"></div>
+        <div class="guide-h" id="guideH"></div>
+      </div>
+    </div>
+    <p class="preview-hint">枠をドラッグで移動、角で拡大・縮小、辺で縦横比を変更</p>
+
+    <div class="wp-actions">
+      <button class="btn-secondary" id="wpCenterBtn" type="button">中央に合わせる</button>
+      <button class="btn-secondary" id="wpResetBtn" type="button">位置を戻す</button>
+      <button class="btn-primary" id="wpDownloadBtn" type="button">保存・共有</button>
+    </div>
   </div>
 </div>
 
@@ -625,7 +1012,6 @@
 const CLASS_NAMES = ["1組", "2組", "3組", "4組", "5組", "6組", "7組", "8組"];
 const COURSE_NAMES = ["A", "B", "C", "O", "N", "M", "L", "K"];
 
-// Standard period times (minutes from midnight) for timeline indicator
 const PERIOD_TIMES = [
   { p: 1, start: 8 * 60 + 40, end: 9 * 60 + 35 },
   { p: 2, start: 9 * 60 + 45, end: 10 * 60 + 40 },
@@ -652,22 +1038,41 @@ const COURSE_BASE = {
   fri6: ["地学基礎", "社BCKL", "社BCKL", "物理", "生物", "化学", "社BCKL", "社BCKL"],
 };
 
-function getSubjectStyle(subj) {
-  if (subj === "国語") return { cls: "s-kokugo", bg: "#F4DFE2", fg: "#8E2C3B" };
-  if (subj.startsWith("数")) return { cls: "s-math", bg: "#DCE6F2", fg: "#26538D" };
-  if (subj === "英語") return { cls: "s-eng", bg: "#E5DFF2", fg: "#4D398A" };
-  if (subj === "物理") return { cls: "s-phys", bg: "#E2F1E8", fg: "#1F6B43" };
-  if (subj === "化学") return { cls: "s-chem", bg: "#E5E8EE", fg: "#334155" };
-  if (subj.includes("地理") || subj.includes("日本史") || subj.startsWith("社")) return { cls: "s-soc", bg: "#F3EAD6", fg: "#7A5422" };
-  if (subj.includes("生物") || subj.includes("地学") || subj.startsWith("理基")) return { cls: "s-bio", bg: "#E7EEDB", fg: "#4A6326" };
-  if (subj === "情報") return { cls: "s-info", bg: "#DCEFF2", fg: "#1E6470" };
-  if (subj.startsWith("体")) return { cls: "s-pe", bg: "#F4E3D8", fg: "#8C4724" };
-  if (subj === "LHR") return { cls: "s-lhr", bg: "#ECEEF2", fg: "#475569" };
-  if (subj === "自習") return { cls: "s-self", bg: "#F6F7F9", fg: "#64748B" };
-  return { cls: "s-exam", bg: "#F6F0D8", fg: "#7A611C" };
+function getSubjectStyle(subj, dark = false, mono = false) {
+  if (mono) {
+    return dark
+      ? { cls: "s-lhr", bg: "#272C35", fg: "#E2E8F0" }
+      : { cls: "s-lhr", bg: "#F1F5F9", fg: "#1E293B" };
+  }
+  if (!dark) {
+    if (subj === "国語") return { cls: "s-kokugo", bg: "#F4DFE2", fg: "#8E2C3B" };
+    if (subj.startsWith("数")) return { cls: "s-math", bg: "#DCE6F2", fg: "#26538D" };
+    if (subj === "英語") return { cls: "s-eng", bg: "#E5DFF2", fg: "#4D398A" };
+    if (subj === "物理") return { cls: "s-phys", bg: "#E2F1E8", fg: "#1F6B43" };
+    if (subj === "化学") return { cls: "s-chem", bg: "#E5E8EE", fg: "#334155" };
+    if (subj.includes("地理") || subj.includes("日本史") || subj.startsWith("社")) return { cls: "s-soc", bg: "#F3EAD6", fg: "#7A5422" };
+    if (subj.includes("生物") || subj.includes("地学") || subj.startsWith("理基")) return { cls: "s-bio", bg: "#E7EEDB", fg: "#4A6326" };
+    if (subj === "情報") return { cls: "s-info", bg: "#DCEFF2", fg: "#1E6470" };
+    if (subj.startsWith("体")) return { cls: "s-pe", bg: "#F4E3D8", fg: "#8C4724" };
+    if (subj === "LHR") return { cls: "s-lhr", bg: "#ECEEF2", fg: "#475569" };
+    if (subj === "自習") return { cls: "s-self", bg: "#F6F7F9", fg: "#64748B" };
+    return { cls: "s-exam", bg: "#F6F0D8", fg: "#7A611C" };
+  } else {
+    if (subj === "国語") return { cls: "s-kokugo", bg: "#3A2328", fg: "#F0B8C0" };
+    if (subj.startsWith("数")) return { cls: "s-math", bg: "#223044", fg: "#A9C7F5" };
+    if (subj === "英語") return { cls: "s-eng", bg: "#2E2842", fg: "#C7B8F2" };
+    if (subj === "物理") return { cls: "s-phys", bg: "#1F352A", fg: "#9EDBB9" };
+    if (subj === "化学") return { cls: "s-chem", bg: "#262C36", fg: "#CBD5E1" };
+    if (subj.includes("地理") || subj.includes("日本史") || subj.startsWith("社")) return { cls: "s-soc", bg: "#382E1E", fg: "#E8D0A2" };
+    if (subj.includes("生物") || subj.includes("地学") || subj.startsWith("理基")) return { cls: "s-bio", bg: "#28341F", fg: "#C3DAA0" };
+    if (subj === "情報") return { cls: "s-info", bg: "#1E3238", fg: "#A2D8E0" };
+    if (subj.startsWith("体")) return { cls: "s-pe", bg: "#3A2921", fg: "#EDC0AA" };
+    if (subj === "LHR") return { cls: "s-lhr", bg: "#272C35", fg: "#94A3B8" };
+    if (subj === "自習") return { cls: "s-self", bg: "#1B2029", fg: "#64748B" };
+    return { cls: "s-exam", bg: "#38311C", fg: "#E8D598" };
+  }
 }
 
-// Dates use YYYY-MM-DD for accurate auto-detection (2026-11-30 .. 2027-01-18)
 const WEEKS = [
   {
     title: "第1週", range: "11/30〜12/4", startIso: "2026-11-30", endIso: "2026-12-06",
@@ -884,6 +1289,7 @@ const badge = document.getElementById("currentBadge");
 const root = document.getElementById("scheduleRoot");
 const tabs = document.querySelectorAll(".w-tab");
 const modal = document.getElementById("settingsModal");
+const metaThemeColor = document.getElementById("metaThemeColor");
 
 function toIsoDate(dt) {
   const y = dt.getFullYear();
@@ -895,18 +1301,42 @@ function toIsoDate(dt) {
 function detectInitialWeek() {
   const todayIso = toIsoDate(new Date());
   for (let i = 0; i < WEEKS.length; i++) {
-    if (todayIso >= WEEKS[i].startIso && todayIso <= WEEKS[i].endIso) {
-      return String(i);
-    }
+    if (todayIso >= WEEKS[i].startIso && todayIso <= WEEKS[i].endIso) return String(i);
   }
   return "all";
 }
 
 let activeWeek = detectInitialWeek();
-tabs.forEach(b => {
-  b.classList.toggle("active", b.dataset.week === activeWeek);
+tabs.forEach(b => b.classList.toggle("active", b.dataset.week === activeWeek));
+
+const darkMq = window.matchMedia("(prefers-color-scheme: dark)");
+let themeMode = "system";
+try {
+  const saved = localStorage.getItem("tt_theme_mode");
+  if (saved === "light" || saved === "dark" || saved === "system") themeMode = saved;
+} catch (e) {}
+
+function applyThemeMode() {
+  const isDark = themeMode === "dark" || (themeMode === "system" && darkMq.matches);
+  document.documentElement.classList.toggle("dark", isDark);
+  metaThemeColor.content = isDark ? "#0F1115" : "#F7F8FA";
+  document.querySelectorAll("#themeModeSeg .seg-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.val === themeMode);
+  });
+}
+applyThemeMode();
+darkMq.addEventListener("change", () => {
+  if (themeMode === "system") applyThemeMode();
+});
+document.querySelectorAll("#themeModeSeg .seg-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    themeMode = btn.dataset.val;
+    try { localStorage.setItem("tt_theme_mode", themeMode); } catch (e) {}
+    applyThemeMode();
+  });
 });
 
+/* ============ First-run setup ============ */
 const setupScreen = document.getElementById("setupScreen");
 const appMain = document.getElementById("appMain");
 const setupClass = document.getElementById("setupClass");
@@ -972,20 +1402,17 @@ setupDone.addEventListener("click", () => {
   showTimetable(ci, mi);
 });
 
-function resolveSlot(slot, ci, mi) {
+function resolveSlot(slot, ci, mi, dark = false, mono = false) {
   if (slot.type === "exam") {
-    return { subj: slot.title, note: slot.note, style: getSubjectStyle("模試"), changed: false, time: "" };
+    return { subj: slot.title, note: slot.note, style: getSubjectStyle("模試", dark, mono), changed: false, time: "" };
   }
   let subj = "", isChanged = false;
-  if (slot.type === "class") {
-    subj = slot.data[ci];
-  } else if (slot.type === "course") {
+  if (slot.type === "class") subj = slot.data[ci];
+  else if (slot.type === "course") {
     subj = slot.data[mi];
     isChanged = Array.isArray(slot.chg) && slot.chg.includes(mi);
-  } else {
-    subj = "LHR";
-  }
-  return { subj, note: "", style: getSubjectStyle(subj), changed: isChanged, time: slot.time || "" };
+  } else subj = "LHR";
+  return { subj, note: "", style: getSubjectStyle(subj, dark, mono), changed: isChanged, time: slot.time || "" };
 }
 
 function render() {
@@ -1025,7 +1452,7 @@ function render() {
         for (let k = s.s; k < s.s + s.span; k++) covered.add(k);
         const rStart = s.s + 1;
         const rEnd = s.s + s.span + 1;
-        const info = resolveSlot(s, ci, mi);
+        const info = resolveSlot(s, ci, mi, false, false);
         const chgCls = info.changed ? " changed" : "";
         const chgBadge = info.changed ? '<span class="tag-pill">変更</span>' : "";
         const timeHtml = info.time ? `<span class="c-time">${info.time}</span>` : "";
@@ -1066,7 +1493,7 @@ function render() {
             <span class="w-title">${w.title}</span>
             <span class="w-range">${w.range}</span>
           </div>
-          <button class="btn-save" type="button" onclick="saveWeekImage(${wi})">画像保存</button>
+          <button class="btn-save" type="button" onclick="openWallpaperModal(${wi})">壁紙・画像保存</button>
         </div>
         <div class="tt-wrap">
           <div class="tt-grid">${gridItems}</div>
@@ -1082,7 +1509,6 @@ function updateTimelineIndicators() {
   const now = new Date();
   const todayIso = toIsoDate(now);
   const curMin = now.getHours() * 60 + now.getMinutes();
-  const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
 
   document.querySelectorAll(".today-col-box, .now-line").forEach(el => el.remove());
 
@@ -1103,7 +1529,6 @@ function updateTimelineIndicators() {
     const p1Rect = p1.getBoundingClientRect();
     const p6Rect = p6.getBoundingClientRect();
 
-    // Draw today column outline
     const box = document.createElement("div");
     box.className = "today-col-box";
     box.style.left = `${hdrRect.left - wrapRect.left - 1}px`;
@@ -1112,7 +1537,6 @@ function updateTimelineIndicators() {
     box.style.height = `${p6Rect.bottom - hdrRect.top + 2}px`;
     wrap.appendChild(box);
 
-    // Compute Y position from current time
     let lineY = null;
     if (curMin < PERIOD_TIMES[0].start) {
       lineY = p1Rect.top - wrapRect.top;
@@ -1142,10 +1566,86 @@ function updateTimelineIndicators() {
       line.style.left = `${hdrRect.left - wrapRect.left + 2}px`;
       line.style.width = `${hdrRect.width - 4}px`;
       line.style.top = `${lineY}px`;
-      
       wrap.appendChild(line);
     }
   });
+}
+
+/* ============ Wallpaper Maker ============ */
+const wpModal = document.getElementById("wpModal");
+const wpResInfo = document.getElementById("wpResInfo");
+const wpCustomPanel = document.getElementById("wpCustomPanel");
+const wpAlphaRow = document.getElementById("wpAlphaRow");
+const wpAlphaSlider = document.getElementById("wpAlphaSlider");
+const wpAlphaVal = document.getElementById("wpAlphaVal");
+const previewStage = document.getElementById("previewStage");
+const previewBgCanvas = document.getElementById("previewBgCanvas");
+const previewCardCanvas = document.getElementById("previewCardCanvas");
+const dragBox = document.getElementById("dragBox");
+const guideV = document.getElementById("guideV");
+const guideH = document.getElementById("guideH");
+const wpBgFile = document.getElementById("wpBgFile");
+const wpBgClear = document.getElementById("wpBgClear");
+const wpColorPicker = document.getElementById("wpColorPicker");
+
+let wpState = {
+  weekIdx: 0,
+  mode: "dark",
+  bgColor: "#1E293B",
+  bgImg: null,
+  cardTheme: "auto",
+  subjColor: "color",
+  opacityMode: "opaque",
+  alpha: 0.70,
+  x: 0.06,
+  y: 0.28,
+  w: 0.88,
+  h: 0.50,
+};
+
+function getTargetResolution() {
+  const dpr = window.devicePixelRatio || 1;
+  let w = Math.round(window.screen.width * dpr);
+  let h = Math.round(window.screen.height * dpr);
+  if (!w || !h) { w = 1170; h = 2532; }
+  return { w, h };
+}
+
+function resetWpRect() {
+  wpState.w = 0.88;
+  wpState.h = 0.50;
+  wpState.x = 0.06;
+  wpState.y = 0.28;
+}
+
+function openWallpaperModal(wi) {
+  wpState.weekIdx = wi;
+  const res = getTargetResolution();
+  wpResInfo.textContent = `${res.w}×${res.h}（この画面の大きさ）`;
+
+  const stageW = 210;
+  let stageH = Math.round(stageW * (res.h / res.w));
+  if (stageH > 360) stageH = 360;
+  if (stageH < 180) stageH = 180;
+  previewStage.style.width = `${stageW}px`;
+  previewStage.style.height = `${stageH}px`;
+  previewBgCanvas.width = stageW * 2;
+  previewBgCanvas.height = stageH * 2;
+
+  wpModal.classList.add("open");
+  syncWpUI();
+  renderWallpaperPreview();
+}
+
+function syncWpUI() {
+  document.querySelectorAll("#wpModeSeg .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.val === wpState.mode));
+  wpCustomPanel.classList.toggle("open", wpState.mode === "custom");
+
+  document.querySelectorAll("#wpCardThemeSeg .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.val === wpState.cardTheme));
+  document.querySelectorAll("#wpSubjColorSeg .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.val === wpState.subjColor));
+  document.querySelectorAll("#wpOpacitySeg .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.val === wpState.opacityMode));
+  wpAlphaRow.style.display = (wpState.mode === "custom" && wpState.opacityMode === "translucent") ? "flex" : "none";
+  wpBgClear.style.display = wpState.bgImg ? "inline-flex" : "none";
 }
 
 function wrapLines(ctx, text, maxW) {
@@ -1155,183 +1655,429 @@ function wrapLines(ctx, text, maxW) {
     if (ctx.measureText(cur + ch).width > maxW && cur.length > 0) {
       lines.push(cur);
       cur = ch;
-    } else {
-      cur += ch;
-    }
+    } else cur += ch;
   }
   if (cur) lines.push(cur);
   return lines;
 }
 
-function saveWeekImage(wi) {
-  const ci = parseInt(classSel.value, 10);
-  const mi = parseInt(courseSel.value, 10);
-  const w = WEEKS[wi];
+function roundRectPath(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.lineTo(x + w - rad, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+  ctx.lineTo(x + w, y + h - rad);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+  ctx.lineTo(x + rad, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+  ctx.lineTo(x, y + rad);
+  ctx.quadraticCurveTo(x, y, x + rad, y);
+  ctx.closePath();
+}
 
-  const W = 1080;
-  const pad = 28;
-  const hdrH = 110;
-  const dayHdrH = 74;
-  const rowH = 112;
-  const axisW = 62;
-  const colW = (W - pad * 2 - axisW) / 5;
-  const gridTop = pad + hdrH;
-  const gridH = dayHdrH + rowH * 6;
-  const afterH = (w.after && w.after.length) ? (w.after.length * 92 + 20) : 0;
-  const H = gridTop + gridH + afterH + pad;
+function drawBackground(ctx, W, H) {
+  let bgHex = "#0B0D11";
+  if (wpState.mode === "light") bgHex = "#F7F8FA";
+  else if (wpState.mode === "dark") bgHex = "#0B0D11";
+  else bgHex = wpState.bgColor;
 
-  const canvas = document.createElement("canvas");
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext("2d");
-
-  ctx.fillStyle = "#F7F8FA";
+  ctx.fillStyle = bgHex;
   ctx.fillRect(0, 0, W, H);
 
-  ctx.fillStyle = "#1E293B";
-  ctx.font = "700 34px -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif";
+  if (wpState.mode === "custom" && wpState.bgImg) {
+    const img = wpState.bgImg;
+    const scale = Math.max(W / img.width, H / img.height);
+    const dw = img.width * scale;
+    const dh = img.height * scale;
+    ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  }
+}
+
+function isDarkBackgroundAt(xRatio, yRatio, wRatio, hRatio) {
+  if (wpState.mode === "dark") return true;
+  if (wpState.mode === "light") return false;
+  if (wpState.bgImg) {
+    try {
+      const sample = document.createElement("canvas");
+      sample.width = 24;
+      sample.height = 24;
+      const sctx = sample.getContext("2d");
+      const img = wpState.bgImg;
+      const sx = Math.max(0, Math.floor(xRatio * img.width));
+      const sy = Math.max(0, Math.floor(yRatio * img.height));
+      const sw = Math.max(1, Math.floor(wRatio * img.width));
+      const sh = Math.max(1, Math.floor(hRatio * img.height));
+      sctx.drawImage(img, sx, sy, sw, sh, 0, 0, 24, 24);
+      const data = sctx.getImageData(0, 0, 24, 24).data;
+      let lumSum = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        lumSum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+      }
+      return (lumSum / (data.length / 4)) < 135;
+    } catch (e) {}
+  }
+  const hex = wpState.bgColor.replace("#", "");
+  if (hex.length === 6) {
+    const r = parseInt(hex.slice(0, 2), 16);
+    const g = parseInt(hex.slice(2, 4), 16);
+    const b = parseInt(hex.slice(4, 6), 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) < 135;
+  }
+  return false;
+}
+
+// Timetable card itself has transparent background; only cells are filled
+function drawTimetableCard(ctx, x, y, w, h) {
+  const ci = parseInt(classSel.value, 10);
+  const mi = parseInt(courseSel.value, 10);
+  const week = WEEKS[wpState.weekIdx];
+
+  let isDarkCard = false;
+  if (wpState.mode === "dark") isDarkCard = true;
+  else if (wpState.mode === "light") isDarkCard = false;
+  else if (wpState.cardTheme === "auto") isDarkCard = isDarkBackgroundAt(wpState.x, wpState.y, wpState.w, wpState.h);
+  else isDarkCard = (wpState.cardTheme === "dark");
+  const isMono = (wpState.mode === "custom" && wpState.subjColor === "mono");
+  const cellAlpha = (wpState.mode === "custom" && wpState.opacityMode === "translucent") ? wpState.alpha : 1.0;
+
+  const pad = w * 0.025;
+  const innerX = x + pad;
+  const innerY = y + pad;
+  const innerW = w - pad * 2;
+  const innerH = h - pad * 2;
+
+  const hdrH = innerH * 0.11;
+  const dayHdrH = innerH * 0.085;
+  const afterCount = (week.after && week.after.length) ? week.after.length : 0;
+  const afterAreaH = afterCount ? innerH * 0.17 : 0;
+  const gridH = innerH - hdrH - dayHdrH - afterAreaH;
+  const rowH = gridH / 6;
+  const axisW = innerW * 0.065;
+  const colW = (innerW - axisW) / 5;
+
+  const textMain = isDarkCard ? "#F1F5F9" : "#1E293B";
+  const textSub = isDarkCard ? "#CBD5E1" : "#475569";
+
   ctx.textBaseline = "middle";
   ctx.textAlign = "left";
-  ctx.fillText(`${w.title}（${w.range}）`, pad, pad + 36);
+  ctx.fillStyle = textMain;
+  ctx.font = `700 ${Math.max(10, Math.round(w * 0.044))}px -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif`;
+  ctx.fillText(`${week.title}（${week.range}）`, innerX, innerY + hdrH * 0.35);
 
-  ctx.fillStyle = "#64748B";
-  ctx.font = "600 24px -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif";
-  ctx.fillText(`${CLASS_NAMES[ci]} × 講座${COURSE_NAMES[mi]}`, pad, pad + 78);
+  ctx.fillStyle = textSub;
+  ctx.font = `600 ${Math.max(8, Math.round(w * 0.028))}px -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif`;
+  ctx.fillText(`${CLASS_NAMES[ci]} × 講座${COURSE_NAMES[mi]}`, innerX, innerY + hdrH * 0.72);
 
-  ctx.fillStyle = "#FFFFFF";
-  ctx.fillRect(pad, gridTop, W - pad * 2, gridH);
-  ctx.strokeStyle = "#E5E7EB";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(pad, gridTop, W - pad * 2, gridH);
+  const gridTop = innerY + hdrH;
 
-  ctx.fillStyle = "#F8FAFC";
-  ctx.fillRect(pad, gridTop, axisW, dayHdrH);
-  ctx.fillStyle = "#94A3B8";
-  ctx.font = "700 20px sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("限", pad + axisW / 2, gridTop + dayHdrH / 2);
+  week.days.forEach((day, di) => {
+    const cx = innerX + axisW + di * colW + colW / 2;
+    ctx.fillStyle = textMain;
+    ctx.font = `700 ${Math.max(7, Math.round(w * 0.025))}px sans-serif`;
+    ctx.fillText(day.emptyDay ? "—" : day.d, cx, gridTop + dayHdrH * 0.34);
 
-  w.days.forEach((day, di) => {
-    const x = pad + axisW + di * colW;
-    ctx.fillStyle = "#F8FAFC";
-    ctx.fillRect(x, gridTop, colW, dayHdrH);
-    ctx.strokeStyle = "#E5E7EB";
-    ctx.strokeRect(x, gridTop, colW, dayHdrH);
-
-    ctx.fillStyle = "#1E293B";
-    ctx.font = "700 22px sans-serif";
-    ctx.fillText(day.emptyDay ? "—" : day.d, x + colW / 2, gridTop + 24);
-
-    ctx.fillStyle = "#64748B";
-    ctx.font = "700 18px sans-serif";
-    const dowTxt = day.tag ? `${day.dow} [${day.tag}]` : day.dow;
-    ctx.fillText(dowTxt, x + colW / 2, gridTop + 52);
+    ctx.fillStyle = textSub;
+    ctx.font = `600 ${Math.max(6, Math.round(w * 0.021))}px sans-serif`;
+    const dowTxt = day.tag ? `${day.dow} ${day.tag}` : day.dow;
+    ctx.fillText(dowTxt, cx, gridTop + dayHdrH * 0.72);
   });
 
   for (let p = 1; p <= 6; p++) {
-    const y = gridTop + dayHdrH + (p - 1) * rowH;
-    ctx.fillStyle = "#F8FAFC";
-    ctx.fillRect(pad, y, axisW, rowH);
-    ctx.strokeStyle = "#E5E7EB";
-    ctx.strokeRect(pad, y, axisW, rowH);
-    ctx.fillStyle = "#64748B";
-    ctx.font = "700 22px sans-serif";
-    ctx.fillText(String(p), pad + axisW / 2, y + rowH / 2);
+    const py = gridTop + dayHdrH + (p - 1) * rowH + rowH / 2;
+    ctx.fillStyle = textSub;
+    ctx.font = `600 ${Math.max(7, Math.round(w * 0.024))}px sans-serif`;
+    ctx.fillText(String(p), innerX + axisW / 2, py);
   }
 
-  w.days.forEach((day, di) => {
-    const x = pad + axisW + di * colW;
+  const gap = Math.max(1.5, w * 0.005);
+  week.days.forEach((day, di) => {
+    const dx = innerX + axisW + di * colW;
     if (day.emptyDay) {
-      const y = gridTop + dayHdrH;
-      ctx.fillStyle = "#F8FAFC";
-      ctx.fillRect(x, y, colW, rowH * 6);
-      ctx.strokeStyle = "#E5E7EB";
-      ctx.strokeRect(x, y, colW, rowH * 6);
-      ctx.fillStyle = "#94A3B8";
-      ctx.font = "600 22px sans-serif";
-      ctx.fillText("休み", x + colW / 2, y + rowH * 3);
+      ctx.save();
+      ctx.globalAlpha = cellAlpha;
+      roundRectPath(ctx, dx + gap, gridTop + dayHdrH + gap, colW - gap * 2, rowH * 6 - gap * 2, 6);
+      ctx.fillStyle = isDarkCard ? "#181B22" : "#F1F5F9";
+      ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = textSub;
+      ctx.font = `600 ${Math.max(7, Math.round(w * 0.024))}px sans-serif`;
+      ctx.fillText("休み", dx + colW / 2, gridTop + dayHdrH + rowH * 3);
       return;
     }
 
-    const covered = new Set();
     day.slots.forEach(s => {
-      for (let k = s.s; k < s.s + s.span; k++) covered.add(k);
-      const y = gridTop + dayHdrH + (s.s - 1) * rowH;
-      const ch = s.span * rowH;
-      const info = resolveSlot(s, ci, mi);
+      const sy = gridTop + dayHdrH + (s.s - 1) * rowH;
+      const sh = s.span * rowH;
+      const info = resolveSlot(s, ci, mi, isDarkCard, isMono);
 
+      ctx.save();
+      ctx.globalAlpha = cellAlpha;
+      roundRectPath(ctx, dx + gap, sy + gap, colW - gap * 2, sh - gap * 2, Math.max(4, w * 0.012));
       ctx.fillStyle = info.style.bg;
-      ctx.fillRect(x + 2, y + 2, colW - 4, ch - 4);
+      ctx.fill();
       if (info.changed) {
-        ctx.strokeStyle = "rgba(142, 44, 59, 0.55)";
-        ctx.lineWidth = 3;
-        ctx.strokeRect(x + 3, y + 3, colW - 6, ch - 6);
+        ctx.strokeStyle = "rgba(220, 38, 38, 0.75)";
+        ctx.lineWidth = Math.max(1, w * 0.003);
+        ctx.stroke();
       }
+      ctx.restore();
 
-      ctx.font = "700 24px -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif";
-      const lines = wrapLines(ctx, info.subj, colW - 20);
-      const lineH = 29;
-      const totalTextH = lines.length * lineH + (info.time ? 24 : 0) + (info.changed ? 24 : 0);
-      let curY = y + (ch - totalTextH) / 2 + lineH / 2;
+      const fontSize = Math.max(7, Math.round(w * 0.027));
+      ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif`;
+      const lines = wrapLines(ctx, info.subj, colW - gap * 4 - 4);
+      const lineH = fontSize * 1.2;
+      const extraH = (info.time ? fontSize * 0.9 : 0) + (info.changed ? fontSize * 0.9 : 0);
+      let curY = sy + (sh - (lines.length * lineH + extraH)) / 2 + lineH / 2;
 
       if (info.time) {
         ctx.fillStyle = info.style.fg;
-        ctx.font = "600 17px sans-serif";
-        ctx.fillText(info.time, x + colW / 2, curY - 4);
-        curY += 24;
+        ctx.font = `600 ${Math.max(6, Math.round(fontSize * 0.72))}px sans-serif`;
+        ctx.fillText(info.time, dx + colW / 2, curY - 2);
+        curY += fontSize * 0.9;
       }
       if (info.changed) {
-        ctx.fillStyle = "#334155";
-        ctx.font = "700 16px sans-serif";
-        ctx.fillText("[変更]", x + colW / 2, curY - 4);
-        curY += 24;
+        ctx.fillStyle = textSub;
+        ctx.font = `700 ${Math.max(6, Math.round(fontSize * 0.68))}px sans-serif`;
+        ctx.fillText("変更", dx + colW / 2, curY - 2);
+        curY += fontSize * 0.9;
       }
 
       ctx.fillStyle = info.style.fg;
-      ctx.font = "700 24px -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif";
+      ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif`;
       lines.forEach(ln => {
-        ctx.fillText(ln, x + colW / 2, curY);
+        ctx.fillText(ln, dx + colW / 2, curY);
         curY += lineH;
       });
     });
-
-    for (let p = 1; p <= 6; p++) {
-      if (!covered.has(p)) {
-        const y = gridTop + dayHdrH + (p - 1) * rowH;
-        ctx.fillStyle = "#F8FAFC";
-        ctx.fillRect(x + 2, y + 2, colW - 4, rowH - 4);
-      }
-    }
   });
 
-  if (w.after && w.after.length) {
-    let ay = gridTop + gridH + 20;
-    w.after.forEach(a => {
-      ctx.fillStyle = a.kind === "selfcheck" ? "#EEF4FA" : "#F9F2F3";
-      ctx.fillRect(pad, ay, W - pad * 2, 82);
-      ctx.strokeStyle = "#E5E7EB";
-      ctx.strokeRect(pad, ay, W - pad * 2, 82);
+  if (afterCount) {
+    let ay = gridTop + dayHdrH + gridH + gap * 2;
+    const itemH = (afterAreaH - gap * 2) / afterCount;
+    week.after.forEach(a => {
+      ctx.save();
+      ctx.globalAlpha = cellAlpha;
+      roundRectPath(ctx, innerX, ay, innerW, itemH - gap, 5);
+      ctx.fillStyle = isDarkCard ? "#232833" : "#F1F5F9";
+      ctx.fill();
+      ctx.restore();
 
       ctx.textAlign = "left";
-      ctx.fillStyle = "#1E293B";
-      ctx.font = "700 21px sans-serif";
-      ctx.fillText(`${a.d}  ${a.title}`, pad + 16, ay + 28);
-      ctx.fillStyle = "#64748B";
-      ctx.font = "500 17px sans-serif";
-      ctx.fillText(a.note, pad + 16, ay + 58);
-      ay += 92;
+      ctx.fillStyle = textMain;
+      ctx.font = `700 ${Math.max(6, Math.round(w * 0.023))}px sans-serif`;
+      ctx.fillText(`${a.d}  ${a.title}`, innerX + 6, ay + itemH * 0.45);
+      ay += itemH;
     });
   }
-
-  const link = document.createElement("a");
-  link.download = `timetable_week${wi + 1}_${CLASS_NAMES[ci]}_${COURSE_NAMES[mi]}.png`;
-  link.href = canvas.toDataURL("image/png");
-  link.click();
 }
 
-document.getElementById("openSettings").addEventListener("click", () => {
-  modal.classList.add("open");
+function renderWallpaperPreview() {
+  const sw = previewStage.clientWidth;
+  const sh = previewStage.clientHeight;
+  if (!sw || !sh) return;
+
+  const bgCtx = previewBgCanvas.getContext("2d");
+  drawBackground(bgCtx, previewBgCanvas.width, previewBgCanvas.height);
+
+  dragBox.style.left = `${wpState.x * sw}px`;
+  dragBox.style.top = `${wpState.y * sh}px`;
+  dragBox.style.width = `${wpState.w * sw}px`;
+  dragBox.style.height = `${wpState.h * sh}px`;
+
+  const cw = Math.max(40, Math.round(wpState.w * sw * 2));
+  const ch = Math.max(40, Math.round(wpState.h * sh * 2));
+  previewCardCanvas.width = cw;
+  previewCardCanvas.height = ch;
+  const cCtx = previewCardCanvas.getContext("2d");
+  cCtx.clearRect(0, 0, cw, ch);
+  drawTimetableCard(cCtx, 0, 0, cw, ch);
+}
+
+let dragInfo = null;
+dragBox.addEventListener("pointerdown", e => {
+  e.preventDefault();
+  const dir = e.target.dataset.dir || "move";
+  dragBox.setPointerCapture(e.pointerId);
+  dragInfo = {
+    dir,
+    startX: e.clientX,
+    startY: e.clientY,
+    ox: wpState.x,
+    oy: wpState.y,
+    ow: wpState.w,
+    oh: wpState.h,
+  };
 });
+
+dragBox.addEventListener("pointermove", e => {
+  if (!dragInfo) return;
+  const sw = previewStage.clientWidth;
+  const sh = previewStage.clientHeight;
+  const dx = (e.clientX - dragInfo.startX) / sw;
+  const dy = (e.clientY - dragInfo.startY) / sh;
+
+  const minW = 0.35, minH = 0.25;
+  let { ox, oy, ow, oh, dir } = dragInfo;
+  let nx = ox, ny = oy, nw = ow, nh = oh;
+
+  if (dir === "move") {
+    nx = Math.max(0, Math.min(1 - ow, ox + dx));
+    ny = Math.max(0, Math.min(1 - oh, oy + dy));
+    const cx = nx + ow / 2;
+    const cy = ny + oh / 2;
+    const snapX = Math.abs(cx - 0.5) < 0.025;
+    const snapY = Math.abs(cy - 0.5) < 0.025;
+    if (snapX) nx = 0.5 - ow / 2;
+    if (snapY) ny = 0.5 - oh / 2;
+    guideV.classList.toggle("show", snapX);
+    guideH.classList.toggle("show", snapY);
+  } else {
+    if (dir.includes("e")) nw = Math.max(minW, Math.min(1 - ox, ow + dx));
+    if (dir.includes("s")) nh = Math.max(minH, Math.min(1 - oy, oh + dy));
+    if (dir.includes("w")) {
+      const maxDx = ow - minW;
+      const clampedDx = Math.max(-ox, Math.min(maxDx, dx));
+      nx = ox + clampedDx;
+      nw = ow - clampedDx;
+    }
+    if (dir.includes("n")) {
+      const maxDy = oh - minH;
+      const clampedDy = Math.max(-oy, Math.min(maxDy, dy));
+      ny = oy + clampedDy;
+      nh = oh - clampedDy;
+    }
+  }
+
+  wpState.x = nx; wpState.y = ny; wpState.w = nw; wpState.h = nh;
+  renderWallpaperPreview();
+});
+
+dragBox.addEventListener("pointerup", () => {
+  dragInfo = null;
+  guideV.classList.remove("show");
+  guideH.classList.remove("show");
+});
+dragBox.addEventListener("pointercancel", () => {
+  dragInfo = null;
+  guideV.classList.remove("show");
+  guideH.classList.remove("show");
+});
+
+function bindSeg(id, prop) {
+  document.querySelectorAll(`#${id} .seg-btn`).forEach(btn => {
+    btn.addEventListener("click", () => {
+      wpState[prop] = btn.dataset.val;
+      syncWpUI();
+      renderWallpaperPreview();
+    });
+  });
+}
+bindSeg("wpModeSeg", "mode");
+bindSeg("wpCardThemeSeg", "cardTheme");
+bindSeg("wpSubjColorSeg", "subjColor");
+bindSeg("wpOpacitySeg", "opacityMode");
+
+document.querySelectorAll("#wpSwatches .swatch").forEach(sw => {
+  sw.addEventListener("click", () => {
+    document.querySelectorAll("#wpSwatches .swatch").forEach(s => s.classList.remove("active"));
+    sw.classList.add("active");
+    wpState.bgColor = sw.dataset.color;
+    wpColorPicker.value = sw.dataset.color;
+    renderWallpaperPreview();
+  });
+});
+
+wpColorPicker.addEventListener("input", e => {
+  document.querySelectorAll("#wpSwatches .swatch").forEach(s => s.classList.remove("active"));
+  wpState.bgColor = e.target.value;
+  renderWallpaperPreview();
+});
+
+wpBgFile.addEventListener("change", e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      wpState.bgImg = img;
+      syncWpUI();
+      renderWallpaperPreview();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+wpBgClear.addEventListener("click", () => {
+  wpState.bgImg = null;
+  wpBgFile.value = "";
+  syncWpUI();
+  renderWallpaperPreview();
+});
+
+wpAlphaSlider.addEventListener("input", e => {
+  const v = parseInt(e.target.value, 10);
+  wpAlphaVal.textContent = `${v}%`;
+  wpState.alpha = v / 100;
+  renderWallpaperPreview();
+});
+
+document.getElementById("wpCenterBtn").addEventListener("click", () => {
+  wpState.x = (1 - wpState.w) / 2;
+  wpState.y = (1 - wpState.h) / 2;
+  guideV.classList.add("show");
+  guideH.classList.add("show");
+  renderWallpaperPreview();
+  setTimeout(() => { guideV.classList.remove("show"); guideH.classList.remove("show"); }, 600);
+});
+
+document.getElementById("wpResetBtn").addEventListener("click", () => {
+  resetWpRect();
+  renderWallpaperPreview();
+});
+
+document.getElementById("wpDownloadBtn").addEventListener("click", () => {
+  const res = getTargetResolution();
+  const canvas = document.createElement("canvas");
+  canvas.width = res.w;
+  canvas.height = res.h;
+  const ctx = canvas.getContext("2d");
+
+  drawBackground(ctx, res.w, res.h);
+  drawTimetableCard(ctx, wpState.x * res.w, wpState.y * res.h, wpState.w * res.w, wpState.h * res.h);
+
+  const ci = parseInt(classSel.value, 10);
+  const mi = parseInt(courseSel.value, 10);
+  const fname = `wallpaper_week${wpState.weekIdx + 1}_${CLASS_NAMES[ci]}_${COURSE_NAMES[mi]}.png`;
+
+  canvas.toBlob(async blob => {
+    if (!blob) return;
+    const file = new File([blob], fname, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: "時間割壁紙" });
+        return;
+      } catch (err) {
+        if (err.name === "AbortError") return;
+      }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fname;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }, "image/png");
+});
+
+document.getElementById("closeWp").addEventListener("click", () => wpModal.classList.remove("open"));
+wpModal.addEventListener("click", e => { if (e.target === wpModal) wpModal.classList.remove("open"); });
+
+/* Settings Modal */
+document.getElementById("openSettings").addEventListener("click", () => modal.classList.add("open"));
 function closeModal() {
   modal.classList.remove("open");
   try {
@@ -1342,9 +2088,7 @@ function closeModal() {
 }
 document.getElementById("closeSettings").addEventListener("click", closeModal);
 document.getElementById("doneSettings").addEventListener("click", closeModal);
-modal.addEventListener("click", e => {
-  if (e.target === modal) closeModal();
-});
+modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
 
 tabs.forEach(btn => {
   btn.addEventListener("click", () => {
