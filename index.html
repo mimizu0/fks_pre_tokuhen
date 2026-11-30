@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>個人時間割表</title>
+<title>前期特編時間割</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#1E293B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="時間割">
+<meta name="apple-mobile-web-app-title" content="前期特編時間割">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <style>
@@ -334,6 +334,29 @@
   .after-title { font-size: 13px; font-weight: 700; color: #1E293B; }
   .after-note { font-size: 11px; color: #64748B; margin-top: 1px; overflow-wrap: anywhere; }
 
+  .btn-settings[hidden],
+  .sel-pill[hidden],
+  #appMain[hidden],
+  #setupScreen[hidden] { display: none !important; }
+  .btn-done:disabled { opacity: 0.4; }
+
+  .setup-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 14px;
+    padding: 18px 16px 16px;
+  }
+  .setup-card h2 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .setup-lead {
+    font-size: 13px;
+    color: #64748B;
+    line-height: 1.55;
+    margin-bottom: 14px;
+  }
   .footer-note {
     font-size: 11px;
     color: #64748B;
@@ -499,17 +522,52 @@
   <header class="top-bar">
     <div class="top-left">
       <div class="top-title">
-        <span>時間割</span>
-        <span class="sel-pill" id="currentBadge">2組 × 講座M</span>
+        <span>前期特編時間割</span>
+        <span class="sel-pill" id="currentBadge" hidden></span>
       </div>
       <div class="top-sub">3学年前期特編（11/30〜1/18）</div>
     </div>
     <div class="top-actions">
       <button class="btn-install" id="installHeader" type="button" hidden>追加</button>
-      <button class="btn-settings" id="openSettings" type="button">⚙ 設定</button>
+      <button class="btn-settings" id="openSettings" type="button" hidden>⚙ 設定</button>
     </div>
   </header>
 
+  <section class="setup-card" id="setupScreen">
+    <h2>クラスと講座を選んでください</h2>
+    <p class="setup-lead">最初に一度だけ選びます。選んだ内容はこの端末に保存され、あとから設定で変えられます。</p>
+    <div class="ctrl-box">
+      <label for="setupClass">クラス（国語・数学・英語・LHR）</label>
+      <select id="setupClass">
+        <option value="" selected>選択してください</option>
+        <option value="0">1組</option>
+        <option value="1">2組</option>
+        <option value="2">3組</option>
+        <option value="3">4組</option>
+        <option value="4">5組</option>
+        <option value="5">6組</option>
+        <option value="6">7組</option>
+        <option value="7">8組</option>
+      </select>
+    </div>
+    <div class="ctrl-box">
+      <label for="setupCourse">講座（55分枠）</label>
+      <select id="setupCourse">
+        <option value="" selected>選択してください</option>
+        <option value="0">A</option>
+        <option value="1">B</option>
+        <option value="2">C</option>
+        <option value="3">O</option>
+        <option value="4">N</option>
+        <option value="5">M</option>
+        <option value="6">L</option>
+        <option value="7">K</option>
+      </select>
+    </div>
+    <button class="btn-done" id="setupDone" type="button" disabled>時間割を表示</button>
+  </section>
+
+  <div id="appMain" hidden>
   <nav class="week-tabs" id="weekTabs" aria-label="週フィルター">
     <button class="w-tab" data-week="all">すべて</button>
     <button class="w-tab" data-week="0">第1週</button>
@@ -522,7 +580,8 @@
 
   <main id="scheduleRoot"></main>
 
-  <p class="footer-note">※ 「A特」「P特」は特別時程の日、「変更」は通常時間割からの変更コマです。<br>※ 1/7・1/8の時刻は1コマ約1時間を目安に整理しています。</p>
+  <p class="footer-note">この時間割はAIで作成しています。内容に誤りがあっても保証しません。</p>
+  </div>
 </div>
 
 <!-- Settings Modal -->
@@ -536,7 +595,7 @@
       <label for="classSelect">クラス（国語・数学・英語・LHR）</label>
       <select id="classSelect">
         <option value="0">1組</option>
-        <option value="1" selected>2組</option>
+        <option value="1">2組</option>
         <option value="2">3組</option>
         <option value="3">4組</option>
         <option value="4">5組</option>
@@ -553,7 +612,7 @@
         <option value="2">C</option>
         <option value="3">O</option>
         <option value="4">N</option>
-        <option value="5" selected>M</option>
+        <option value="5">M</option>
         <option value="6">L</option>
         <option value="7">K</option>
       </select>
@@ -848,12 +907,70 @@ tabs.forEach(b => {
   b.classList.toggle("active", b.dataset.week === activeWeek);
 });
 
-try {
-  const savedC = localStorage.getItem("tt_class");
-  const savedM = localStorage.getItem("tt_course");
-  if (savedC !== null) classSel.value = savedC;
-  if (savedM !== null) courseSel.value = savedM;
-} catch (e) {}
+const setupScreen = document.getElementById("setupScreen");
+const appMain = document.getElementById("appMain");
+const setupClass = document.getElementById("setupClass");
+const setupCourse = document.getElementById("setupCourse");
+const setupDone = document.getElementById("setupDone");
+const openSettingsBtn = document.getElementById("openSettings");
+
+function readSaved() {
+  try {
+    const c = localStorage.getItem("tt_class");
+    const m = localStorage.getItem("tt_course");
+    if (c === null || m === null || c === "" || m === "") return null;
+    const ci = parseInt(c, 10);
+    const mi = parseInt(m, 10);
+    if (!Number.isInteger(ci) || ci < 0 || ci > 7) return null;
+    if (!Number.isInteger(mi) || mi < 0 || mi > 7) return null;
+    return { ci, mi };
+  } catch (e) {
+    return null;
+  }
+}
+
+function showTimetable(ci, mi) {
+  classSel.value = String(ci);
+  courseSel.value = String(mi);
+  setupScreen.hidden = true;
+  appMain.hidden = false;
+  badge.hidden = false;
+  openSettingsBtn.hidden = false;
+  render();
+  window.dispatchEvent(new Event("tt-ready"));
+}
+
+function syncSetupButton() {
+  setupDone.disabled = setupClass.value === "" || setupCourse.value === "";
+}
+
+const savedChoice = readSaved();
+if (savedChoice) {
+  classSel.value = String(savedChoice.ci);
+  courseSel.value = String(savedChoice.mi);
+  setupScreen.hidden = true;
+  appMain.hidden = false;
+  badge.hidden = false;
+  openSettingsBtn.hidden = false;
+} else {
+  setupScreen.hidden = false;
+  appMain.hidden = true;
+  badge.hidden = true;
+  openSettingsBtn.hidden = true;
+}
+
+setupClass.addEventListener("change", syncSetupButton);
+setupCourse.addEventListener("change", syncSetupButton);
+setupDone.addEventListener("click", () => {
+  if (setupClass.value === "" || setupCourse.value === "") return;
+  const ci = parseInt(setupClass.value, 10);
+  const mi = parseInt(setupCourse.value, 10);
+  try {
+    localStorage.setItem("tt_class", String(ci));
+    localStorage.setItem("tt_course", String(mi));
+  } catch (e) {}
+  showTimetable(ci, mi);
+});
 
 function resolveSlot(slot, ci, mi) {
   if (slot.type === "exam") {
@@ -1241,7 +1358,7 @@ tabs.forEach(btn => {
 window.addEventListener("resize", updateTimelineIndicators);
 setInterval(updateTimelineIndicators, 60000);
 
-render();
+if (savedChoice) render();
 </script>
 
 <div class="install-toast" id="installToast" hidden role="dialog" aria-labelledby="installToastTitle">
@@ -1274,6 +1391,8 @@ render();
     toast.hidden = true;
   }
   function showPromptOnce() {
+    var setup = document.getElementById("setupScreen");
+    if (setup && !setup.hidden) return;
     if (standalone()) return;
     headerBtn.hidden = false;
     if (dismissed()) return;
@@ -1290,6 +1409,10 @@ render();
     toastGo.textContent = "わかった";
     showPromptOnce();
   }
+
+  window.addEventListener("tt-ready", function () {
+    showPromptOnce();
+  });
 
   window.addEventListener("beforeinstallprompt", function (e) {
     e.preventDefault();

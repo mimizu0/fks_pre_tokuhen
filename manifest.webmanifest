@@ -1,7 +1,7 @@
 {
-  "name": "個人時間割表",
-  "short_name": "時間割",
-  "description": "3学年前期特編の個人時間割",
+  "name": "前期特編時間割",
+  "short_name": "前期特編時間割",
+  "description": "3学年前期特編の時間割",
   "lang": "ja",
   "start_url": "./",
   "scope": "./",
